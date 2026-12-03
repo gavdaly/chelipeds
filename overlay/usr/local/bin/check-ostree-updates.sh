@@ -2,7 +2,7 @@
 # Chelipeds: bootc-based update check (stages updates, no reboot)
 set -euo pipefail
 
-STATE_DIR=/var/lib/chelipeds
+STATE_DIR="${CHELIPEDS_STATE_DIR:-/var/lib/chelipeds}"
 FLAG="$STATE_DIR/updates-available"
 STATUS_JSON="$STATE_DIR/bootc-status.json"
 LOG_TXT="$STATE_DIR/upgrade-check.txt"
