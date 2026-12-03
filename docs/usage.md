@@ -1,0 +1,104 @@
+# Using Chelipeds
+
+This guide covers day-to-day usage of Chelipeds: ecosystems, Flatpaks, speech-to-text, post-quantum SSH keys, system updates, hardware notes, and migrating from macOS.
+
+## Package Ecosystems
+
+Chelipeds keeps the `bootc` host pure Fedora and exposes other ecosystems on top of it (see [ADR 0003](adr/0003-package-ecosystems-and-distrobox.md)):
+
+```bash
+ecosystem-shell.sh fedora   # Host shell with dnf (default)
+ecosystem-shell.sh arch     # Arch Linux Distrobox (pacman)
+ecosystem-shell.sh list
+```
+
+Press `Mod+Shift+Return` in Niri to open a graphical picker (`ecosystem-picker.sh`) that launches Kitty in the chosen ecosystem.
+
+### Arch Linux (Distrobox)
+
+The `arch` Distrobox is created lazily on first entry, bootstrapping the pacman keyring and core utilities while sharing your home directory and Wayland/X11 sockets. To recreate it from scratch:
+
+```bash
+distrobox rm -f arch
+distrobox create --name arch --image archlinux:latest --yes
+distrobox enter arch
+```
+
+### Nix (Optional, User-Managed)
+
+Nix is not baked into the read-only host image. Install it in single-user (`--no-daemon`) mode:
+
+```bash
+mkdir -p ~/nix/store
+sudo ln -s ~/nix /nix
+sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --no-daemon
+```
+
+## Flatpaks & Optional Userspace Apps
+
+First-boot desktop Flatpaks are declared in `/etc/chelipeds/flatpaks.txt` (Chromium, Zed, Obsidian, Typora, and Font Downloader) and installed by `install-flatpaks.service`.
+
+To install an additional curated set of optional user-space Flatpaks (Podman Desktop, Wireshark, DBeaver, Insomnia, VS Code, DevPod, OBS Studio, Blender, extra browsers, and utilities) without root privileges:
+
+```bash
+install-userspace-apps.sh
+```
+
+## Speech-to-Text with Hex
+
+[Hex](https://anoma.ly/hex/) starts automatically with Niri for local-first dictation and downloads its default speech model on first login.
+
+- `F9` — `hex dictation toggle`
+- `Mod+Ctrl+X` — `hex window show`
+- `Mod+Alt+V` — `hex paste-last`
+- `hex transcribe <file>` — transcribe audio/video files locally
+
+### Optional: Hex MCP Server
+
+Hex includes a read-only local MCP server (`hex mcp`) over stdio for searching recorded transcripts. Register it in Claude Code with:
+
+```bash
+claude mcp add hex -- hex mcp
+```
+
+Or add to any MCP-compatible CLI config:
+
+```json
+{
+  "mcpServers": {
+    "hex": {
+      "command": "hex",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+## Post-Quantum SSH Keys
+
+Chelipeds configures OpenSSH 10.6+ to prefer `ssh-mldsa44-ed25519` signatures and `mlkem768x25519-sha256` key exchange, while automatically falling back to RSA-8192 and Ed25519 for hosts that do not support PQ signatures yet (such as GitHub and Forgejo).
+
+Generate all three keys in one command:
+
+```bash
+ssh-keygen-pq.sh
+```
+
+This creates `~/.ssh/id_mldsa44_ed25519` (primary), `~/.ssh/id_rsa` (8192-bit fallback), and `~/.ssh/id_ed25519` (fallback) without overwriting existing keys unless `--force` is passed.
+
+## System & Tool Updates
+
+- **User-space toolchains**: `update-tools.timer` runs daily at 03:00 to update Rust (`rustup`), Node (`volta`), Python (`uv`), and CLI tools.
+- **OS image updates**: `bootc` checks periodically and stages updates in the background. On graphical login, you are notified if an update is staged. Chelipeds never reboots automatically—apply updates when ready:
+
+```bash
+sudo bootc upgrade
+```
+
+## Hardware & macOS Migration Notes
+
+- **Hardware**: If Fedora runs on your machine, Chelipeds runs (UEFI `x86_64` and `aarch64` supported; laptops like Framework, ThinkPad X/T/P, and Dell XPS work out of the box).
+- **From macOS**:
+  - Homebrew → Fedora packages / Flatpak / Distrobox
+  - Dotfiles → managed with `chezmoi` (`chezmoi-init.sh <repo>`)
+  - Shortcuts → Niri uses `Mod` (Super) for window management and `Ctrl`-based bindings in apps
