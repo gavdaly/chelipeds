@@ -3,7 +3,7 @@ FROM quay.io/fedora/fedora-bootc:45
 LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="45"
 RUN dnf -y upgrade \
   && dnf -y install \
-  niri waybar wofi mako swaylock greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
+  niri waybar wofi mako swaylock swaybg swayidle greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
   mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
@@ -25,7 +25,7 @@ COPY systemd/ /etc/systemd/system/
 COPY bootc-config.json /etc/chelipeds/bootc-config.json
 RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/system/multi-user.target.wants \
   && chmod 755 /var/home \
-  && find /usr/local/bin -type f -exec chmod +x {} + \
+  && find /usr/local/bin /usr/local/libexec -type f -exec chmod +x {} + \
   && cp /etc/systemd/system/cliphist.service /etc/systemd/user/cliphist.service \
   && cp /etc/systemd/system/update-tools.timer /etc/systemd/user/update-tools.timer \
   && cp /etc/systemd/system/update-tools.service /etc/systemd/user/update-tools.service \
