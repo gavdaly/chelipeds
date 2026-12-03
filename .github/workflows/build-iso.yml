@@ -54,8 +54,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck bats
-          find scripts -type f -print0 | xargs -0 -n1 bash -n
-          find scripts -type f -print0 | xargs -0 shellcheck
+          find scripts overlay/usr/local/bin overlay/usr/local/libexec -type f -print0 | xargs -0 -n1 bash -n
+          find scripts overlay/usr/local/bin overlay/usr/local/libexec -type f -print0 | xargs -0 shellcheck
+          find overlay/etc/profile.d -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          find overlay/etc/profile.d -type f -name '*.sh' -print0 | xargs -0 shellcheck -s sh
           bash -n run-tests.sh
           shellcheck run-tests.sh
           ./run-tests.sh
