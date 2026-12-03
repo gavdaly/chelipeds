@@ -1,0 +1,8 @@
+# Declarative list of Flatpaks installed on first boot by install-flatpaks.service.
+# One Flathub application ID per line. Blank lines and # comments are ignored.
+
+org.chromium.Chromium
+dev.zed.Zed
+md.obsidian.Obsidian
+io.typora.Typora
+org.gustavoperedo.FontDownloader

@@ -11,8 +11,7 @@ Custom Fedora bootc image with Niri, developer tooling, and a warm dark `chelipe
 - Multiple ecosystems (`ecosystem-shell.sh`): `arch` Distrobox (pacman) and the `fedora` host shell; project work happens in per-project dev containers
 - Containers: podman/buildah/skopeo/toolbox/distrobox
 - Terminals: Kitty and Zellij on the host by default; `Mod+Shift+Return` picks an ecosystem
-- Flatpak + Flathub
-- Flatpaks installed on first boot: Chromium, Zed, Obsidian, Typora, and Font Downloader
+- Flatpak + Flathub (declarative first-boot list in `/etc/chelipeds/flatpaks.txt`: Chromium, Zed, Obsidian, Typora, and Font Downloader)
 - Dictation with [Hex](https://anoma.ly/hex/) (local speech-to-text), plus lazy-installed AI CLIs: Claude, Codex, Gemini, Grok Build, Antigravity, and Kimi Code
 
 Terminal sessions run on the immutable host; development toolchains are installed per-user and never modify the bootc image. Graphical, Wayland, and systemd integration stay host-level, while project-specific environments live in dev containers.
@@ -25,18 +24,20 @@ Node.js is managed with `volta`, Python with `uv`, and Rust with `rustup`, all i
 
 ## Cloud build (GitHub Actions → R2)
 
-1. Add repo secrets:
-   - `CF_R2_ACCOUNT_ID`
-   - `CF_R2_ACCESS_KEY_ID`
-   - `CF_R2_SECRET_ACCESS_KEY`
-   - `CF_R2_BUCKET` (e.g. `chelipeds`)
-   - `CF_R2_PUBLIC_HOST` (R2 custom domain, e.g. `downloads.example.com`)
+1. Add repo secrets (in the `Actions` environment):
+   - `R2_ACCOUNT_ID`
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET` (e.g. `chelipeds`)
 2. Push to `main` (or run the workflow manually).
-3. Workflow builds ISO, uploads to R2, and opens a GitHub Release with links.
+3. Workflow builds the ISO, signs it with Cosign, uploads it to R2, and creates a GitHub Release with the checksum and signature.
 
-Download URLs (example):
-https://<CF_R2_PUBLIC_HOST>/iso/chelipeds-hyperland-dev-.iso
-https://<CF_R2_PUBLIC_HOST>/iso/chelipeds-hyperland-dev-.sha256
+R2 object paths:
+```text
+r2://<R2_BUCKET>/iso/boot.iso
+r2://<R2_BUCKET>/iso/boot.iso.sha256
+r2://<R2_BUCKET>/iso/boot.iso.sig
+```
 
 ## Local build (optional)
 
@@ -60,7 +61,7 @@ podman run --rm chelipeds:dev bootc status
 - 🟢 Node.js (Volta) → TS, ESLint, Prettier, Vite, Vitest…
 - 🐍 Python (uv, pinned latest)
 - ⚙️ C/C++ (gcc, clang, cmake, ninja, gdb from Fedora)
-- 🤖 AI CLIs (Volta): Claude, Gemini, Codex
+- 🤖 AI CLIs (lazy-installed): Claude, Codex, Gemini, Grok Build, Antigravity, and Kimi Code
 
 ### Dev Utilities & TUIs
 
@@ -72,7 +73,7 @@ podman run --rm chelipeds:dev bootc status
 - Helpers: tokei, tealdeer, xh, gping, eva, pastel, hyperfine
 - Shell/UX: starship, zellij, lazydocker
 
-### Container & Virtualization Layer │
+### Container & Virtualization Layer
 
 - Podman, podman-compose, podman-tui, buildah, skopeo, crun
 - Toolbox, Distrobox
@@ -86,7 +87,7 @@ podman run --rm chelipeds:dev bootc status
 
 To apply a staged image update, run `sudo bootc upgrade` and reboot when convenient.
 
-### Networking, Access, and Security │
+### Networking, Access, and Security
 
 - SELinux (enforcing)
 - firewalld enabled

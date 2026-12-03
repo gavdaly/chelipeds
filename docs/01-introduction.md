@@ -42,16 +42,8 @@ The Chelipeds "Niri Dev" image includes a minimal set of desktop applications to
 
 ### Included Applications
 
-*   **File Manager**: Nautilus
 *   **Terminal Emulator**: Kitty
-*   **Text Editor**: Neovim (command-line)
+*   **File Managers (TUI)**: `yazi`, `nnn`, `ranger`, `broot`
+*   **First-Boot Flatpaks** (`/etc/chelipeds/flatpaks.txt`): Chromium, Zed, Obsidian, Typora, and Font Downloader
 
-### Web Browser
-
-No web browser is installed by default. This allows you to choose the browser that best fits your workflow. You can install a browser via Flatpak, for example:
-
-```bash
-flatpak install flathub com.google.Chrome
-```
-
-Or, you can add a browser package to the `Containerfile`.
+You can add or remove first-boot Flatpaks by editing `overlay/etc/chelipeds/flatpaks.txt`, or install additional apps at any time with `flatpak install flathub <app-id>`.

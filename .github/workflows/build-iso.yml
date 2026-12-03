@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/chelipeds
-  TAG: "44"
+  TAG: "45"
   BRANCH_TAG: ${{ github.ref_name }}-${{ github.sha }}
 jobs:
   check-base-image:
@@ -35,10 +35,10 @@ jobs:
           tracked=$(cat .github/base-image-digest)
           if [ "$current" = "$tracked" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Fedora bootc:44 is unchanged at $current"
+            echo "Fedora bootc:45 is unchanged at $current"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Fedora bootc:44 changed from $tracked to $current"
+            echo "Fedora bootc:45 changed from $tracked to $current"
           fi
   validate-shell:
     runs-on: ubuntu-latest
@@ -185,7 +185,7 @@ jobs:
             --type iso --rootfs ext4 --output /output "$image:$branch_tag"
       - uses: actions/upload-artifact@v7
         with:
-          name: chelipeds-iso-fedora-44
+          name: chelipeds-iso-fedora-45
           path: output/**/*.iso
       - name: Prepare ISO checksums
         run: |
@@ -292,7 +292,7 @@ jobs:
           signature=$(find release-assets -type f -name '*.iso.sig' -print -quit)
           test -n "$checksum"
           test -n "$signature"
-          gh release create "iso-44-${{ github.run_number }}" \
+          gh release create "iso-45-${{ github.run_number }}" \
             "$checksum" "$signature" \
             --title "Chelipeds Fedora 45 ISO ${{ github.run_number }}" \
             --notes "The ISO is uploaded to Cloudflare R2. Download it from the configured R2 ISO endpoint and verify it with the attached SHA-256 checksum and Cosign signature." \
