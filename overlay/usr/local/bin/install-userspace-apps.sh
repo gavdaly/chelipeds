@@ -4,6 +4,7 @@
 
 # Source system tier detection
 if [ -f /usr/local/bin/check-system-tier.sh ]; then
+    # shellcheck disable=SC1091
     source /usr/local/bin/check-system-tier.sh
 else
     echo "Warning: check-system-tier.sh not found. Defaulting to MID tier."
