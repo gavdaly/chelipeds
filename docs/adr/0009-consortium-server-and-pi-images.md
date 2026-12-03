@@ -5,11 +5,11 @@
 
 ## Context
 
-In addition to the `chelipeds` desktop workstation image, homelab infrastructure (such as `kxv` running Podman Quadlets) needs minimal, hardened headless Fedora `bootc` images for both `x86_64` servers and `arm64` Raspberry Pi 4/5 nodes. Keeping these images as small and low-overhead as possible leaves maximum RAM and CPU headroom for workloads on Raspberry Pi hardware, while keeping all public image definitions and shared hardening in one repository with zero secrets.
+In addition to the `chelipeds` desktop workstation image, headless homelab hosts (`x86_64` servers and `arm64` Raspberry Pi 4/5 nodes) previously ran Fedora IoT (`rpm-ostree`) or separate per-repo `bootc` drafts. They need reliable atomic OS updates with instant rollback, SELinux enforcing, cgroupv2, first-class Podman Quadlet support, and minimal RAM/CPU overhead—especially on Raspberry Pi 4/5 nodes. Keeping all public OS image definitions, shared hardening, and image-level ADRs in this public repository (`chelipeds`) cleanly separates reusable public OS images from private host/service implementations (Quadlets, Caddy, SOPS/age secrets).
 
 ## Decision
 
-Publish two additional minimal headless `bootc` images from this repository, both based on `quay.io/fedora/fedora-bootc:45` (lighter than Fedora IoT and sharing the same base as `chelipeds`):
+Publish two minimal headless `bootc` images from this repository, both based on `quay.io/fedora/fedora-bootc:45` (lighter than Fedora IoT, with SELinux enforcing, cgroupv2, and sharing the exact same base as `chelipeds`):
 
 1. **`ghcr.io/<owner>/consortium:45` & `:latest`** (`Containerfile.consortium`, `linux/amd64`):
    - Minimal Fedora 45 `bootc` server with `podman` (including Quadlet support), `skopeo`, `firewalld`, `openssh-server`, and `zram-generator`.
@@ -21,5 +21,5 @@ Publish two additional minimal headless `bootc` images from this repository, bot
 
 ## Consequences
 
-- **Pros:** One public repo maintains the workstation (`chelipeds`), x86_64 server (`consortium`), and Raspberry Pi 4/5 (`consortium-pi`) images with identical hardening and Cosign provenance; minimal resource footprint on Raspberry Pi nodes; zero secrets stored in the repo.
-- **Cons:** Headless images intentionally omit desktop packages and interactive workstation helpers; host-specific Quadlets and secrets remain managed outside this repository.
+- **Pros:** One public repo maintains the workstation (`chelipeds`), x86_64 server (`consortium`), and Raspberry Pi 4/5 (`consortium-pi`) images with identical hardening, atomic upgrades/rollbacks, SELinux enforcing, and Cosign provenance; minimal resource footprint on Raspberry Pi nodes; zero secrets stored in the repo.
+- **Cons:** Container bind mounts require `:Z` (or `:ro`) SELinux labels, and host modifications must respect immutable `/usr` and `/var/home` paths. Headless images intentionally omit desktop packages and interactive workstation helpers; host-specific Quadlets, mesh enrollment, and secrets remain in private deployment repositories.
