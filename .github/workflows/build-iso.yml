@@ -106,6 +106,31 @@ jobs:
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman build --layers -t "$image:$branch_tag" .
           sudo podman save --format oci-archive -o chelipeds-image.tar "$image:$branch_tag"
+      - name: Verify systemd units inside built image
+        run: |
+          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
+          sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
+            systemd-analyze verify --man=no --recursive-errors=no \
+              /etc/systemd/system/chelipeds-update-check.service \
+              /etc/systemd/system/chelipeds-update-check.timer \
+              /etc/systemd/system/install-flatpaks.service
+            systemd-analyze verify --user --man=no --recursive-errors=no \
+              /etc/systemd/user/blueman-applet.service \
+              /etc/systemd/user/chelipeds-devsetup.service \
+              /etc/systemd/user/chelipeds-generate-keys.service \
+              /etc/systemd/user/chelipeds-update-notify.service \
+              /etc/systemd/user/cliphist.service \
+              /etc/systemd/user/gnome-keyring-daemon.service \
+              /etc/systemd/user/mako.service \
+              /etc/systemd/user/polkit-agent.service \
+              /etc/systemd/user/swaybg.service \
+              /etc/systemd/user/swayidle.service \
+              /etc/systemd/user/swaylock-suspend.service \
+              /etc/systemd/user/update-tools.service \
+              /etc/systemd/user/update-tools.timer \
+              /etc/systemd/user/waybar.service
+          '
       - uses: actions/upload-artifact@v7
         with:
           name: chelipeds-image
