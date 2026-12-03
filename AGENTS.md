@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The root `Containerfile` defines the Fedora bootc image; treat it as the single source for base packages and image metadata. The `overlay/` tree mirrors the target filesystem—`overlay/etc/profile.d/` sets session defaults, `overlay/etc/systemd/system/` carries service units and timers, and `overlay/usr/local/{bin,libexec}/` holds helper scripts. Place new assets inside the matching overlay path so they land in the final image. Markdown references and contributor docs live in `docs/`, which uses a numbered prefix to keep the handbook ordered.
+The root `Containerfile` defines the Fedora bootc image; treat it as the single source for base packages and image metadata. The `overlay/` tree mirrors the target filesystem—`overlay/etc/profile.d/` sets session defaults, `overlay/etc/systemd/system/` carries service units and timers, and `overlay/usr/local/{bin,libexec}/` holds helper scripts. Place new assets inside the matching overlay path so they land in the final image. Markdown references and contributor docs live in `docs/` (`usage.md`, `contributing.md`, and Nygard-style ADRs in `docs/adr/`).
 
 ## Build, Test, and Development Commands
 - `podman build -t chelipeds:dev .` — validates the `Containerfile` syntax and ensures the overlay copies cleanly.
