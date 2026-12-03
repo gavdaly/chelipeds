@@ -94,3 +94,7 @@ r2://<R2_BUCKET>/iso/boot.iso.sig
 - Keep commits focused on one functional change and update relevant docs or ADRs alongside code.
 - Shell scripts must start with `#!/usr/bin/env bash`, enable `set -euo pipefail`, use 2-space continuation indents, and pass `shellcheck`.
 - Never commit secrets or credentials; new systemd services should default to disabled unless explicitly documented.
+
+## Roadmap / TODO
+
+- **`chelipeds` Rust CLI (`chelipeds doctor`)**: Build a single `chelipeds` binary in Rust starting with a `chelipeds doctor` subcommand (and optional read-only MCP server) to check system health in one place—`bootc` status/staged updates, Wayland/Niri portals, OpenSSH PQ & hardening config, `sysctl` hardening, Flatpaks, Distrobox, and Hex.
