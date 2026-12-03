@@ -98,3 +98,4 @@ r2://<R2_BUCKET>/iso/boot.iso.sig
 ## Roadmap / TODO
 
 - **`chelipeds` Rust CLI (`chelipeds doctor`)**: Build a single `chelipeds` binary in Rust starting with a `chelipeds doctor` subcommand (and optional read-only MCP server) to check system health in one place—`bootc` status/staged updates, Wayland/Niri portals, OpenSSH PQ & hardening config, `sysctl` hardening, Flatpaks, Distrobox, and Hex.
+- **Rex (`https://www.superlogical.com/rex`)**: Install Rex in the image once a Linux release is available.
