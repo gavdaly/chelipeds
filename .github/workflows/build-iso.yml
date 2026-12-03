@@ -115,7 +115,7 @@ jobs:
   publish-image:
     runs-on: ubuntu-latest
     needs: build-image
-    permissions: { contents: read, packages: write }
+    permissions: { contents: read, packages: write, id-token: write }
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -136,7 +136,7 @@ jobs:
           fi
           for tag in "$branch_tag" "sha-${GITHUB_SHA}"; do
             for attempt in 1 2 3; do
-              sudo podman push "$image:$tag" && break
+              sudo podman push --digestfile image.digest "$image:$tag" && break
               test "$attempt" -lt 3 || exit 1
               sleep $((attempt * 10))
             done
@@ -150,6 +150,13 @@ jobs:
               done
             done
           fi
+          echo "IMAGE_REF=$image@$(cat image.digest)" >> "$GITHUB_ENV"
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3.9.0
+      - name: Sign container image with Cosign
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
+          cosign sign --yes "$IMAGE_REF"
 
   build-iso:
     # osbuild performs nested mounts; keep this on the known-compatible runner

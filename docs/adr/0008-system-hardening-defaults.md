@@ -25,6 +25,8 @@ Apply workstation-appropriate hardening defaults via drop-in configuration files
    - Set `Storage=none` and `ProcessSizeMax=0` so crashing processes do not persist memory (tokens, keys, credentials) to disk.
 4. **Opportunistic DNS-over-TLS** (`/etc/systemd/resolved.conf.d/10-chelipeds-dns.conf`):
    - Set `DNSOverTLS=opportunistic` to encrypt DNS when supported without breaking captive portals or local LAN resolvers.
+5. **Keyless Cosign container image signing** (`.github/workflows/build-iso.yml`):
+   - Sign the published `ghcr.io/<owner>/chelipeds@<digest>` OCI image in CI using Cosign and GitHub OIDC (`id-token: write`), matching the existing ISO signing flow.
 
 ## Consequences
 
