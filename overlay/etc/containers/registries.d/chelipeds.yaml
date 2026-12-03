@@ -1,0 +1,4 @@
+# Enable Sigstore/Cosign attachment lookup for Chelipeds OCI images on GHCR.
+docker:
+  ghcr.io/gavdaly/chelipeds:
+    use-sigstore-attachments: true

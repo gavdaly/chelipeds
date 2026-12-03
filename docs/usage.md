@@ -97,6 +97,15 @@ This creates `~/.ssh/id_mldsa44_ed25519` (primary), `~/.ssh/id_rsa` (8192-bit fa
 sudo bootc upgrade
 ```
 
+Published container images on GHCR are signed with keyless Cosign (GitHub OIDC), and `/etc/containers/registries.d/chelipeds.yaml` enables Sigstore attachment lookup. You can verify the image signature at any time with:
+
+```bash
+cosign verify \
+  --certificate-identity-regexp='^https://github\.com/gavdaly/chelipeds/\.github/workflows/build-iso\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer='https://token.actions.githubusercontent.com' \
+  ghcr.io/gavdaly/chelipeds:45
+```
+
 ## Hardware & macOS Migration Notes
 
 - **Hardware**: If Fedora runs on your machine, Chelipeds runs (UEFI `x86_64` and `aarch64` supported; laptops like Framework, ThinkPad X/T/P, and Dell XPS work out of the box).
