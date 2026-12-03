@@ -11,3 +11,4 @@ This directory records the key architectural decisions made in Chelipeds using N
 | [0005](0005-local-stt-with-hex.md) | Local Speech-to-Text with Hex | Accepted |
 | [0006](0006-post-quantum-openssh-defaults.md) | Post-Quantum OpenSSH Defaults with Automatic Fallback | Accepted |
 | [0007](0007-defer-bcachefs-from-base-image.md) | Defer Bcachefs from the Base Image | Accepted |
+| [0008](0008-system-hardening-defaults.md) | System Hardening Defaults | Accepted |

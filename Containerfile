@@ -35,5 +35,6 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && ln -sf /etc/systemd/user/update-tools.timer /etc/systemd/user/default.target.wants/update-tools.timer \
   && ln -sf /etc/systemd/user/chelipeds-update-notify.service /etc/systemd/user/default.target.wants/chelipeds-update-notify.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
+  && systemctl disable sshd.service \
   && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ENV PATH="/root/.cargo/bin:/root/.local/bin:${PATH}"

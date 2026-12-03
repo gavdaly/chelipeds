@@ -78,7 +78,7 @@ Or add to any MCP-compatible CLI config:
 
 Chelipeds configures OpenSSH 10.6+ to prefer `ssh-mldsa44-ed25519` signatures and `mlkem768x25519-sha256` key exchange, while automatically falling back to RSA-8192 and Ed25519 for hosts that do not support PQ signatures yet (such as GitHub and Forgejo).
 
-`sshd` also ships with key-only authentication defaults (`/etc/ssh/sshd_config.d/10-chelipeds-hardening.conf`: `PasswordAuthentication no`, `PermitRootLogin no`, `KbdInteractiveAuthentication no`). Override locally with a `00-*.conf` drop-in if needed.
+`sshd` is disabled by default and ships with key-only authentication defaults (`/etc/ssh/sshd_config.d/10-chelipeds-hardening.conf`: `PasswordAuthentication no`, `PermitRootLogin no`, `KbdInteractiveAuthentication no`). Enable it when needed with `sudo systemctl enable --now sshd`, or override locally with a `00-*.conf` drop-in.
 
 Generate all three keys in one command:
 
