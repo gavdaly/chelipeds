@@ -12,13 +12,13 @@ The current version of Chelipeds provides a single, opinionated configuration. A
 
 This could be implemented using separate `Containerfile`s for each feature set, or by using a configuration management tool like Ansible.
 
-## 2. Expand Hardware Support
+## 2. Expand Hardware Support (ARM64)
 
-Currently, Chelipeds is focused on x86_64 architecture. Expanding support to other architectures, particularly ARM, would greatly increase the project's reach. This would involve:
+Currently, Chelipeds builds and publishes `x86_64` images and ISOs. Multi-arch (`amd64`/`arm64`) builds are deferred for now, though `Containerfile` already handles `aarch64` when downloading the Hex RPM. Enabling full ARM64 support later will involve:
 
-*   Creating a new `Containerfile` based on an ARM base image.
-*   Ensuring all packages and scripts are compatible with ARM.
-*   Testing on ARM-based hardware like the Raspberry Pi.
+*   Adding `arm64` matrix/multi-arch builds in `.github/workflows/build-iso.yml`.
+*   Verifying all base packages and scripts on `aarch64` Fedora bootc.
+*   Testing on ARM64 hardware (e.g., Apple Silicon VMs or ARM desktops/SBCs).
 
 ## 3. Create a User-Friendly Configuration Tool
 
@@ -51,3 +51,7 @@ To ensure the quality and stability of the system, a test suite should be added.
 *   **Script Tests**: Unit tests for the custom shell scripts.
 *   **Service Tests**: Integration tests for the systemd services.
 *   **Build Tests**: Tests to ensure that the container image builds successfully and that all services start as expected.
+
+## 7. Optional Bcachefs `/data` Volume
+
+Bcachefs (`bcachefs-tools`) was removed from the base image while Bcachefs support on Fedora matures. Once Fedora's kernel and tooling support stabilize, we can revisit adding an opt-in post-install helper for a separate `/data` Bcachefs volume (keeping the bootc root filesystem unchanged and requiring explicit device selection).

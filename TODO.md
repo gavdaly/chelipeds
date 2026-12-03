@@ -33,6 +33,6 @@ This file tracks the installation of optional applications in userspace. These a
 - [x] Helvum (`org.pipewire.Helvum`)
 - [x] Syncthing-GTK (`me.kozec.syncthingtk`)
 
-## Post-install storage
+## Deferred
 
-- [ ] Optional Bcachefs data volume mounted at `/data` (explicit device selection; leave the bootc root filesystem unchanged)
+- [ ] Optional Bcachefs data volume mounted at `/data` — deferred until Bcachefs support matures on Fedora (see `docs/13-future-development.md`)
