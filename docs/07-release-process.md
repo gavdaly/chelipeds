@@ -1,4 +1,4 @@
-- **Images**: Built from `Containerfile` with Fedora 44 bootc and pushed to GHCR.
+- **Images**: Built from `Containerfile` with Fedora 45 bootc and pushed to GHCR.
 - **ISOs**: Generated with `bootc-image-builder` and uploaded as workflow artifacts.
 - **Configuration**: `bootc-config.json` is the installer customization template; provide a real user and SSH key at deployment time.
 - **Updates**: Delivered as bootc image upgrades. The system checks periodically, stages available updates, and notifies the user at graphical login.

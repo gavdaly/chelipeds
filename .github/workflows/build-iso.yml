@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y skopeo
-          digest=$(skopeo inspect --format '{{.Digest}}' docker://quay.io/fedora/fedora-bootc:44)
+          digest=$(skopeo inspect --format '{{.Digest}}' docker://quay.io/fedora/fedora-bootc:45)
           test -n "$digest"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Compare tracked base digest
@@ -294,6 +294,6 @@ jobs:
           test -n "$signature"
           gh release create "iso-44-${{ github.run_number }}" \
             "$checksum" "$signature" \
-            --title "Chelipeds Fedora 44 ISO ${{ github.run_number }}" \
+            --title "Chelipeds Fedora 45 ISO ${{ github.run_number }}" \
             --notes "The ISO is uploaded to Cloudflare R2. Download it from the configured R2 ISO endpoint and verify it with the attached SHA-256 checksum and Cosign signature." \
             --generate-notes

@@ -1,4 +1,4 @@
-# Chelipeds — Fedora 44 bootc Dev Image
+# Chelipeds — Fedora 45 bootc Dev Image
 
 ![crab typing](cheliped_cover.avif)
 
@@ -91,3 +91,4 @@ To apply a staged image update, run `sudo bootc upgrade` and reboot when conveni
 - SELinux (enforcing)
 - firewalld enabled
 - SSH + Mosh remote access
+- Post-quantum OpenSSH defaults (`mlkem768x25519-sha256` key exchange + `ssh-mldsa44-ed25519` preferred signatures via `/etc/ssh/ssh_config.d/90-chelipeds-pq.conf` and `/etc/ssh/sshd_config.d/90-chelipeds-pq.conf`). Run `ssh-keygen-pq.sh` to generate all three keys (`id_mldsa44_ed25519` primary, `id_rsa` 8192-bit fallback for GitHub/Forgejo, and `id_ed25519` fallback); SSH tries the PQ key first and falls back automatically.

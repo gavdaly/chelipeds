@@ -25,5 +25,5 @@ jobs:
           git fetch --no-tags origin "$MERGE_SHA"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$tag" "$MERGE_SHA" -m "Chelipeds Fedora 44 release $tag"
+          git tag -a "$tag" "$MERGE_SHA" -m "Chelipeds Fedora 45 release $tag"
           git push origin "$tag"

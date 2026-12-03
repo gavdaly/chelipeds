@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM quay.io/fedora/fedora-bootc:44
-LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="44"
+FROM quay.io/fedora/fedora-bootc:45
+LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="45"
 RUN dnf -y upgrade \
   && dnf -y install \
   niri waybar wofi mako swaylock greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
