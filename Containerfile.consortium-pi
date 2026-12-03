@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+# Consortium Pi: minimal hardened Fedora 45 bootc image for Raspberry Pi 4 / 5 (linux/arm64)
+FROM quay.io/fedora/fedora-bootc:45
+LABEL org.opencontainers.image.title="Consortium Pi (Fedora 45 bootc for Raspberry Pi 4/5)" \
+      org.opencontainers.image.description="Minimal hardened Fedora 45 bootc ARM64 image for Raspberry Pi 4 and Raspberry Pi 5 running Podman Quadlets" \
+      org.opencontainers.image.version="45"
+
+RUN dnf -y upgrade \
+  && dnf -y install \
+  bcm283x-firmware \
+  firewalld \
+  i2c-tools \
+  openssh-server \
+  podman \
+  skopeo \
+  zram-generator \
+  && dnf clean all
+
+# Reuse shared hardening, post-quantum OpenSSH, and Sigstore configs from overlay/
+COPY overlay/etc/ssh/ssh_config.d/90-chelipeds-pq.conf /etc/ssh/ssh_config.d/90-chelipeds-pq.conf
+COPY overlay/etc/ssh/sshd_config.d/10-chelipeds-hardening.conf /etc/ssh/sshd_config.d/10-chelipeds-hardening.conf
+COPY overlay/etc/ssh/sshd_config.d/90-chelipeds-pq.conf /etc/ssh/sshd_config.d/90-chelipeds-pq.conf
+COPY overlay/etc/sysctl.d/90-chelipeds-hardening.conf /etc/sysctl.d/90-chelipeds-hardening.conf
+COPY overlay/etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf /etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf
+COPY overlay/etc/systemd/resolved.conf.d/10-chelipeds-dns.conf /etc/systemd/resolved.conf.d/10-chelipeds-dns.conf
+COPY overlay/etc/containers/registries.d/consortium.yaml /etc/containers/registries.d/consortium.yaml
+
+# Conservative zram swap tuned for 2GB-8GB Raspberry Pi 4/5 nodes
+RUN mkdir -p /usr/lib/systemd/zram-generator.conf.d \
+  && printf '[zram0]\nzram-size = min(ram, 4096)\ncompression-algorithm = zstd\n' \
+    > /usr/lib/systemd/zram-generator.conf.d/50-consortium-pi.conf \
+  && systemctl enable firewalld.service sshd.service \
+  && bootc container lint

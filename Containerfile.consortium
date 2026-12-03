@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+# Consortium: minimal hardened Fedora 45 bootc x86_64 server image (Podman Quadlets)
+FROM quay.io/fedora/fedora-bootc:45
+LABEL org.opencontainers.image.title="Consortium (Fedora 45 bootc Server)" \
+      org.opencontainers.image.description="Minimal hardened Fedora 45 bootc x86_64 server image for Podman Quadlets" \
+      org.opencontainers.image.version="45"
+
+RUN dnf -y upgrade \
+  && dnf -y install \
+  firewalld \
+  openssh-server \
+  podman \
+  skopeo \
+  zram-generator \
+  && dnf clean all
+
+# Reuse shared hardening, post-quantum OpenSSH, and Sigstore configs from overlay/
+COPY overlay/etc/ssh/ssh_config.d/90-chelipeds-pq.conf /etc/ssh/ssh_config.d/90-chelipeds-pq.conf
+COPY overlay/etc/ssh/sshd_config.d/10-chelipeds-hardening.conf /etc/ssh/sshd_config.d/10-chelipeds-hardening.conf
+COPY overlay/etc/ssh/sshd_config.d/90-chelipeds-pq.conf /etc/ssh/sshd_config.d/90-chelipeds-pq.conf
+COPY overlay/etc/sysctl.d/90-chelipeds-hardening.conf /etc/sysctl.d/90-chelipeds-hardening.conf
+COPY overlay/etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf /etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf
+COPY overlay/etc/systemd/resolved.conf.d/10-chelipeds-dns.conf /etc/systemd/resolved.conf.d/10-chelipeds-dns.conf
+COPY overlay/etc/containers/registries.d/consortium.yaml /etc/containers/registries.d/consortium.yaml
+
+# Headless server: keep sshd (key-only) and firewalld enabled by default
+RUN systemctl enable firewalld.service sshd.service \
+  && bootc container lint

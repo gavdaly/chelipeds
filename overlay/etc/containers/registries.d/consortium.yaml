@@ -1,0 +1,6 @@
+# Enable Sigstore/Cosign attachment lookup for Consortium OCI images on GHCR.
+docker:
+  ghcr.io/gavdaly/consortium:
+    use-sigstore-attachments: true
+  ghcr.io/gavdaly/consortium-pi:
+    use-sigstore-attachments: true
