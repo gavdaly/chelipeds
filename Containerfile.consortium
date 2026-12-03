@@ -7,10 +7,12 @@ LABEL org.opencontainers.image.title="Consortium (Fedora 45 bootc Server)" \
 
 RUN dnf -y upgrade \
   && dnf -y install \
+  age \
   firewalld \
   openssh-server \
   podman \
   skopeo \
+  sops \
   zram-generator \
   && dnf clean all
 

@@ -7,12 +7,14 @@ LABEL org.opencontainers.image.title="Consortium Pi (Fedora 45 bootc for Raspber
 
 RUN dnf -y upgrade \
   && dnf -y install \
+  age \
   bcm283x-firmware \
   firewalld \
   i2c-tools \
   openssh-server \
   podman \
   skopeo \
+  sops \
   zram-generator \
   && dnf clean all
 
