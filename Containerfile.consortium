@@ -27,6 +27,7 @@ COPY overlay/etc/sysctl.d/90-chelipeds-hardening.conf /etc/sysctl.d/90-chelipeds
 COPY overlay/etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf /etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf
 COPY overlay/etc/systemd/resolved.conf.d/10-chelipeds-dns.conf /etc/systemd/resolved.conf.d/10-chelipeds-dns.conf
 COPY overlay/etc/containers/registries.d/consortium.yaml /etc/containers/registries.d/consortium.yaml
+COPY overlay/etc/profile.d/consortium-firstboot.sh /etc/profile.d/consortium-firstboot.sh
 
 # Headless server: keep sshd (key-only) and firewalld enabled by default
 RUN systemctl enable firewalld.service sshd.service \

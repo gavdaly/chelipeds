@@ -29,6 +29,7 @@ COPY overlay/etc/sysctl.d/90-chelipeds-hardening.conf /etc/sysctl.d/90-chelipeds
 COPY overlay/etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf /etc/systemd/coredump.conf.d/10-chelipeds-coredump.conf
 COPY overlay/etc/systemd/resolved.conf.d/10-chelipeds-dns.conf /etc/systemd/resolved.conf.d/10-chelipeds-dns.conf
 COPY overlay/etc/containers/registries.d/consortium.yaml /etc/containers/registries.d/consortium.yaml
+COPY overlay/etc/profile.d/consortium-firstboot.sh /etc/profile.d/consortium-firstboot.sh
 
 # Conservative zram swap tuned for 2GB-8GB Raspberry Pi 4/5 nodes
 RUN mkdir -p /usr/lib/systemd/zram-generator.conf.d \

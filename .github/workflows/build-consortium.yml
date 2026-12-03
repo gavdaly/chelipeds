@@ -10,6 +10,7 @@ on:
       - 'overlay/etc/systemd/coredump.conf.d/**'
       - 'overlay/etc/systemd/resolved.conf.d/**'
       - 'overlay/etc/containers/registries.d/consortium.yaml'
+      - 'overlay/etc/profile.d/consortium-firstboot.sh'
       - 'overlay/etc/yum.repos.d/rex.repo'
       - '.github/workflows/build-consortium.yml'
   schedule:
