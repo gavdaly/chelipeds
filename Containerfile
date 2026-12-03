@@ -3,13 +3,21 @@ FROM quay.io/fedora/fedora-bootc:44
 LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="44"
 RUN dnf -y upgrade \
   && dnf -y install \
-  niri waybar wofi mako swaylock greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng wtype libnotify \
+  niri waybar wofi mako swaylock greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox \
   mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit bcachefs-tools \
   google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-emoji-fonts \
+  && arch="$(uname -m)" \
+  && case "$arch" in \
+       x86_64) hex_arch="x64" ;; \
+       aarch64) hex_arch="arm64" ;; \
+       *) echo "Unsupported architecture for Hex: $arch" >&2; exit 1 ;; \
+     esac \
+  && curl -fsSL "https://anoma.ly/hex/download/linux-${hex_arch}-rpm" -o /tmp/hex.rpm \
+  && dnf -y install /tmp/hex.rpm \
+  && rm -f /tmp/hex.rpm \
   && dnf clean all
-COPY voxtype-bin /usr/local/bin/voxtype
 COPY overlay/ /
 COPY config/ /etc/skel/.config/
 COPY scripts/ /usr/local/bin/
@@ -27,6 +35,5 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && ln -sf /etc/systemd/user/update-tools.timer /etc/systemd/user/default.target.wants/update-tools.timer \
   && ln -sf /etc/systemd/user/chelipeds-update-notify.service /etc/systemd/user/default.target.wants/chelipeds-update-notify.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
-  && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
-  && voxtype setup onnx --enable || true
+  && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ENV PATH="/root/.cargo/bin:/root/.local/bin:${PATH}"

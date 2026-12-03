@@ -13,11 +13,11 @@ Custom Fedora bootc image with Niri, developer tooling, and a warm dark `chelipe
 - Terminals: Kitty and Zellij on the host by default; `Mod+Shift+Return` picks an ecosystem
 - Flatpak + Flathub
 - Flatpaks installed on first boot: Chromium, Zed, Obsidian, Typora, and Font Downloader
-- Dictation with Voxtype using Parakeet TDT v2, plus lazy-installed AI CLIs: Claude, Codex, Gemini, Grok Build, Antigravity, and Kimi Code
+- Dictation with [Hex](https://anoma.ly/hex/) (local speech-to-text), plus lazy-installed AI CLIs: Claude, Codex, Gemini, Grok Build, Antigravity, and Kimi Code
 
 Terminal sessions run on the immutable host; development toolchains are installed per-user and never modify the bootc image. Graphical, Wayland, and systemd integration stay host-level, while project-specific environments live in dev containers.
 
-Node.js is managed with `volta`, Python with `uv`, and Rust with `rustup`, all in user space. Voxtype is configured for local Parakeet TDT v2; run `setup-voxtype-parakeet.sh` once after installation to download its model.
+Node.js is managed with `volta`, Python with `uv`, and Rust with `rustup`, all in user space. Hex is preinstalled and starts automatically with Niri for local speech-to-text, downloading its default speech model on first login.
 
 ## Paths
 
@@ -43,9 +43,6 @@ https://<CF_R2_PUBLIC_HOST>/iso/chelipeds-hyperland-dev-.sha256
 Requires Linux with Podman. The image build uses Fedora bootc; ISO generation uses `bootc-image-builder`.
 
 ```bash
-# The image expects the Parakeet-enabled Voxtype binary in the build context.
-cargo install --root "$PWD/voxtype-root" --git https://github.com/peteonrails/voxtype.git --tag v0.7.5 voxtype --features parakeet
-cp voxtype-root/bin/voxtype voxtype-bin
 podman build -t chelipeds:dev .
 podman run --rm chelipeds:dev bootc status
 ```
