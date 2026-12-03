@@ -5,12 +5,15 @@ LABEL org.opencontainers.image.title="Consortium (Fedora 45 bootc Server)" \
       org.opencontainers.image.description="Minimal hardened Fedora 45 bootc x86_64 server image for Podman Quadlets" \
       org.opencontainers.image.version="45"
 
+COPY overlay/etc/yum.repos.d/rex.repo /etc/yum.repos.d/rex.repo
+
 RUN dnf -y upgrade \
   && dnf -y install \
   age \
   firewalld \
   openssh-server \
   podman \
+  rex \
   skopeo \
   sops \
   zram-generator \

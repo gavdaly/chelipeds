@@ -5,6 +5,8 @@ LABEL org.opencontainers.image.title="Consortium Pi (Fedora 45 bootc for Raspber
       org.opencontainers.image.description="Minimal hardened Fedora 45 bootc ARM64 image for Raspberry Pi 4 and Raspberry Pi 5 running Podman Quadlets" \
       org.opencontainers.image.version="45"
 
+COPY overlay/etc/yum.repos.d/rex.repo /etc/yum.repos.d/rex.repo
+
 RUN dnf -y upgrade \
   && dnf -y install \
   age \
@@ -13,6 +15,7 @@ RUN dnf -y upgrade \
   i2c-tools \
   openssh-server \
   podman \
+  rex \
   skopeo \
   sops \
   zram-generator \
