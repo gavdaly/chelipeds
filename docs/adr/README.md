@@ -12,3 +12,4 @@ This directory records the key architectural decisions made in Chelipeds using N
 | [0006](0006-post-quantum-openssh-defaults.md) | Post-Quantum OpenSSH Defaults with Automatic Fallback | Accepted |
 | [0007](0007-defer-bcachefs-from-base-image.md) | Defer Bcachefs from the Base Image | Accepted |
 | [0008](0008-system-hardening-defaults.md) | System Hardening Defaults | Accepted |
+| [0009](0009-consortium-server-and-pi-images.md) | Consortium Headless Server and Raspberry Pi 4/5 Images | Accepted |

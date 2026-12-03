@@ -2,7 +2,15 @@
 
 ![crab typing](cheliped_cover.avif)
 
-Custom Fedora 45 `bootc` image with Niri, developer tooling, and a warm dark `chelipeds` theme.
+Custom Fedora 45 `bootc` images: **Chelipeds** (Niri developer workstation) and **Consortium** (minimal hardened headless servers & Raspberry Pi 4/5 nodes for Podman Quadlets).
+
+## Images
+
+| Image | Architecture | Purpose |
+| --- | --- | --- |
+| `ghcr.io/gavdaly/chelipeds:45` (`:latest`) | `x86_64` | Fedora 45 `bootc` Niri developer workstation |
+| `ghcr.io/gavdaly/consortium:45` (`:latest`) | `x86_64` | Minimal hardened Fedora 45 `bootc` headless server (Podman Quadlets) |
+| `ghcr.io/gavdaly/consortium-pi:45` (`:latest`) | `arm64` | Minimal hardened Fedora 45 `bootc` image for Raspberry Pi 4 / 5 (Podman Quadlets) |
 
 ## Documentation
 
