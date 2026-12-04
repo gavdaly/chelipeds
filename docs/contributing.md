@@ -4,7 +4,7 @@ This guide covers building Chelipeds locally, running tests, configuring cloud I
 
 ## Repository Layout
 
-- `Containerfile` — single source for the Fedora 45 `bootc` base image and RPM packages.
+- `Containerfile`, `Containerfile.consortium`, `Containerfile.consortium-pi` — Fedora 45 `bootc` image definitions for the Chelipeds workstation (`x86_64`), Consortium server (`x86_64`), and Consortium Pi (`arm64`).
 - `overlay/` — filesystem tree copied directly into `/` of the image (including `/etc/chelipeds/flatpaks.txt`, OpenSSH drop-ins, and `/usr/local/bin` helpers).
 - `scripts/` — helper scripts copied into `/usr/local/bin/` in the image.
 - `config/` — default user configs copied into `/etc/skel/.config/`.
@@ -60,12 +60,12 @@ systemd-analyze verify systemd/<unit>.service
 
 ## Cloud Build & Release Process (GitHub Actions → Cloudflare R2)
 
-The CI workflow (`.github/workflows/build-iso.yml`) runs on pushes and daily schedules:
+The unified CI workflow (`.github/workflows/build-iso.yml`) runs on pushes to any branch, daily schedules, and manual dispatches so `chelipeds`, `consortium`, and `consortium-pi` update together:
 
 1. Checks the upstream `quay.io/fedora/fedora-bootc:45` digest.
-2. Runs `validate-shell` (ShellCheck + Bats), `validate-metadata`, and `validate-containerfile`.
-3. Builds and publishes the OCI image to GHCR (`ghcr.io/<owner>/chelipeds:45` and `:latest` on `main`).
-4. On `main`, builds the bootable ISO, generates SHA-256 checksums, signs the ISO with Cosign, uploads assets to Cloudflare R2, and creates a GitHub Release.
+2. Runs `validate-shell` (ShellCheck + Bats), `validate-metadata`, and `validate-containerfile` (including Fedora version alignment across all three Containerfiles).
+3. Builds, smoke-tests, publishes, and Cosign-signs all three OCI images to GHCR (`ghcr.io/<owner>/{chelipeds,consortium,consortium-pi}` — branch + SHA tags on all branches, plus `:45` and `:latest` on `main`).
+4. On `main`, builds bootable install media (`chelipeds.iso`, `consortium.iso`, and `consortium-pi.raw.xz`), generates SHA-256 checksums, signs each asset with Cosign, verifies all outputs, uploads them to Cloudflare R2, and creates a unified GitHub Release with all checksums and signatures.
 
 To enable R2 uploads in your fork, configure these secrets in the `Actions` environment:
 
@@ -77,9 +77,9 @@ To enable R2 uploads in your fork, configure these secrets in the `Actions` envi
 Uploaded R2 object paths:
 
 ```text
-r2://<R2_BUCKET>/iso/boot.iso
-r2://<R2_BUCKET>/iso/boot.iso.sha256
-r2://<R2_BUCKET>/iso/boot.iso.sig
+r2://<R2_BUCKET>/iso/chelipeds.iso{,.sha256,.sig}
+r2://<R2_BUCKET>/iso/consortium.iso{,.sha256,.sig}
+r2://<R2_BUCKET>/iso/consortium-pi.raw.xz{,.sha256,.sig}
 ```
 
 ## Customizing Your Fork

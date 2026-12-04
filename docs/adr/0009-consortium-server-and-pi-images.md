@@ -16,8 +16,10 @@ Publish two minimal headless `bootc` images from this repository, both based on 
    - Reuses the shared post-quantum OpenSSH defaults, key-only `sshd` hardening (with `sshd.service` kept **enabled** for headless access), `sysctl` hardening (`rp_filter=2` for VPN/mesh compatibility), disabled coredumps, opportunistic DNS-over-TLS, and Sigstore attachment lookup.
 2. **`ghcr.io/<owner>/consortium-pi:45` & `:latest`** (`Containerfile.consortium-pi`, `linux/arm64`):
    - Same minimal hardened base, explicitly labeled for **Raspberry Pi 4 and Raspberry Pi 5**, adding `bcm283x-firmware`, `i2c-tools`, and conservative `zram` swap (`min(ram, 4096)` with `zstd`).
-3. **CI & Signing** (`.github/workflows/build-consortium.yml`):
-   - Builds `consortium` on `ubuntu-latest` (`linux/amd64`) and `consortium-pi` on `ubuntu-24.04-arm` (`linux/arm64`), runs `bootc container lint` + `bootc status`, publishes to GHCR, and signs both images with keyless Cosign (GitHub OIDC).
+3. **CI, Signing & Install Media** (`.github/workflows/build-iso.yml`):
+   - Unified with `chelipeds` in a single workflow so all three Fedora 45 images validate, build, publish, and sign together on every push, daily schedule, and manual dispatch.
+   - Builds `consortium` on `ubuntu-24.04` (`linux/amd64`) and `consortium-pi` on `ubuntu-24.04-arm` (`linux/arm64`), validates version alignment across all Containerfiles, runs `bootc container lint` + `bootc status` + headless service checks, publishes to GHCR, and signs all images with keyless Cosign (GitHub OIDC).
+   - On `main`, builds signed bootable install media (`consortium.iso` for `x86_64`, `consortium-pi.raw.xz` for `arm64`), uploads them to Cloudflare R2 alongside `chelipeds.iso`, and attaches their SHA-256 checksums and Cosign signatures to the GitHub Release.
 
 ## Consequences
 

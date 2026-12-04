@@ -1,4 +1,4 @@
-name: Build, test, and publish ISO
+name: Build, test, and publish Chelipeds & Consortium images
 on:
   push:
     branches: [main, '**']
@@ -9,7 +9,6 @@ concurrency:
   group: chelipeds-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/chelipeds
   TAG: "45"
   BRANCH_TAG: ${{ github.ref_name }}-${{ github.sha }}
 jobs:
@@ -25,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y skopeo
-          digest=$(skopeo inspect --format '{{.Digest}}' docker://quay.io/fedora/fedora-bootc:45)
+          digest=$(skopeo inspect --format '{{.Digest}}' "docker://quay.io/fedora/fedora-bootc:${TAG}")
           test -n "$digest"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Compare tracked base digest
@@ -35,11 +34,12 @@ jobs:
           tracked=$(cat .github/base-image-digest)
           if [ "$current" = "$tracked" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Fedora bootc:45 is unchanged at $current"
+            echo "Fedora bootc:${TAG} is unchanged at $current"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Fedora bootc:45 changed from $tracked to $current"
+            echo "Fedora bootc:${TAG} changed from $tracked to $current"
           fi
+
   validate-shell:
     runs-on: ubuntu-latest
     permissions: { contents: read }
@@ -61,6 +61,7 @@ jobs:
           bash -n run-tests.sh
           shellcheck run-tests.sh
           ./run-tests.sh
+
   validate-metadata:
     runs-on: ubuntu-latest
     permissions: { contents: read }
@@ -77,18 +78,50 @@ jobs:
             test -f "scripts/$script" || test -f "overlay/usr/local/bin/$script"
           done
           git diff --check
+
   validate-containerfile:
     runs-on: ubuntu-latest
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v5
-      - name: Validate Containerfile syntax
+      - name: Validate Containerfile syntax and version alignment
         run: |
-          grep -q '^FROM ' Containerfile
-          grep -q 'fedora-bootc:' Containerfile
-          grep -q '^COPY overlay/' Containerfile
+          for cf in Containerfile Containerfile.consortium Containerfile.consortium-pi; do
+            test -f "$cf"
+            grep -q "^FROM quay\.io/fedora/fedora-bootc:${TAG}$" "$cf"
+            grep -q "org\.opencontainers\.image\.version=\"${TAG}\"" "$cf"
+            grep -q '^COPY overlay/' "$cf"
+          done
+          for cf in Containerfile.consortium Containerfile.consortium-pi; do
+            while IFS= read -r src; do
+              test -e "$src" || { echo "Missing COPY source $src in $cf" >&2; exit 1; }
+            done < <(awk '$1 == "COPY" { print $2 }' "$cf")
+          done
+
   build-image:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chelipeds
+            containerfile: Containerfile
+            runner: ubuntu-24.04
+            platform: linux/amd64
+            verify_units: true
+            verify_headless_services: false
+          - name: consortium
+            containerfile: Containerfile.consortium
+            runner: ubuntu-24.04
+            platform: linux/amd64
+            verify_units: false
+            verify_headless_services: true
+          - name: consortium-pi
+            containerfile: Containerfile.consortium-pi
+            runner: ubuntu-24.04-arm
+            platform: linux/arm64
+            verify_units: false
+            verify_headless_services: true
+    runs-on: ${{ matrix.runner }}
     needs: [check-base-image, validate-shell, validate-metadata, validate-containerfile]
     permissions: { contents: read }
     steps:
@@ -99,18 +132,21 @@ jobs:
         uses: actions/cache@v5
         with:
           path: /var/lib/containers/storage
-          key: podman-${{ runner.os }}-${{ hashFiles('Containerfile', 'overlay/**', 'scripts/**', 'config/**') }}
+          key: podman-${{ matrix.name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(matrix.containerfile, 'overlay/**', 'scripts/**', 'config/**') }}
           restore-keys: |
-            podman-${{ runner.os }}-
-      - name: Build image once and save artifact
+            podman-${{ matrix.name }}-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build, smoke test, and save ${{ matrix.name }} image
         run: |
-          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
-          sudo podman build --layers -t "$image:$branch_tag" .
-          sudo podman save --format oci-archive -o chelipeds-image.tar "$image:$branch_tag"
+          sudo podman build --layers --platform "${{ matrix.platform }}" \
+            -f "${{ matrix.containerfile }}" -t "$image:$branch_tag" .
+          sudo podman run --rm "$image:$branch_tag" bootc status
+          sudo podman save --format oci-archive -o "${{ matrix.name }}-image.tar" "$image:$branch_tag"
       - name: Verify systemd units inside built image
+        if: matrix.verify_units
         run: |
-          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
             systemd-analyze verify --man=no --recursive-errors=no \
@@ -134,28 +170,50 @@ jobs:
               /etc/systemd/user/update-tools.timer \
               /etc/systemd/user/waybar.service
           '
+      - name: Verify headless services and configs inside built image
+        if: matrix.verify_headless_services
+        run: |
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
+          branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
+          sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
+            systemctl is-enabled firewalld.service sshd.service
+            test -f /etc/ssh/sshd_config.d/10-chelipeds-hardening.conf
+            test -f /etc/ssh/sshd_config.d/90-chelipeds-pq.conf
+            test -f /etc/containers/registries.d/consortium.yaml
+          '
       - uses: actions/upload-artifact@v7
         with:
-          name: chelipeds-image
-          path: chelipeds-image.tar
+          name: ${{ matrix.name }}-image
+          path: ${{ matrix.name }}-image.tar
           compression-level: 0
 
   publish-image:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chelipeds
+            runner: ubuntu-24.04
+          - name: consortium
+            runner: ubuntu-24.04
+          - name: consortium-pi
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     needs: build-image
     permissions: { contents: read, packages: write, id-token: write }
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: chelipeds-image
+          name: ${{ matrix.name }}-image
           path: .
       - name: Install Podman
         run: sudo apt-get update && sudo apt-get install -y podman
-      - name: Load and publish image
+      - name: Load and publish ${{ matrix.name }} image
         run: |
-          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
-          sudo podman load -i chelipeds-image.tar
+          sudo podman load -i "${{ matrix.name }}-image.tar"
+          rm -f "${{ matrix.name }}-image.tar"
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           sudo podman tag "$image:$branch_tag" "$image:sha-${GITHUB_SHA}"
           if [ "$GITHUB_REF" = refs/heads/main ]; then
@@ -181,35 +239,52 @@ jobs:
           echo "IMAGE_REF=$image@$(cat image.digest)" >> "$GITHUB_ENV"
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3.9.0
-      - name: Sign container image with Cosign
+      - name: Sign ${{ matrix.name }} container image with Cosign
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
           cosign sign --yes "$IMAGE_REF"
 
-  build-iso:
-    # osbuild performs nested mounts; keep this on the known-compatible runner
-    # while ubuntu-latest transitions from 24.04 to 26.04.
-    runs-on: ubuntu-24.04
+  build-media:
+    # osbuild performs nested mounts; keep x86_64 on ubuntu-24.04 and arm64 on
+    # ubuntu-24.04-arm while ubuntu-latest transitions from 24.04 to 26.04.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chelipeds
+            runner: ubuntu-24.04
+            media_type: iso
+            asset_name: chelipeds.iso
+          - name: consortium
+            runner: ubuntu-24.04
+            media_type: iso
+            asset_name: consortium.iso
+          - name: consortium-pi
+            runner: ubuntu-24.04-arm
+            media_type: raw
+            asset_name: consortium-pi.raw.xz
+    runs-on: ${{ matrix.runner }}
     needs: build-image
     if: github.ref == 'refs/heads/main'
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: chelipeds-image
+          name: ${{ matrix.name }}-image
           path: .
-      - name: Install Podman
-        run: sudo apt-get update && sudo apt-get install -y podman
-      - name: Load and smoke test image
+      - name: Install Podman and xz-utils
+        run: sudo apt-get update && sudo apt-get install -y podman xz-utils
+      - name: Load and smoke test ${{ matrix.name }} image
         run: |
-          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
-          sudo podman load -i chelipeds-image.tar
+          sudo podman load -i "${{ matrix.name }}-image.tar"
+          rm -f "${{ matrix.name }}-image.tar"
           sudo podman run --rm "$image:$branch_tag" bootc status
-      - name: Build bootable ISO
+      - name: Build bootable ${{ matrix.media_type }} for ${{ matrix.name }}
         run: |
           mkdir -p output
-          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman run --privileged --rm --userns=host \
             --security-opt label=type:unconfined_t \
@@ -217,55 +292,74 @@ jobs:
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             -v "$PWD/output:/output" \
             quay.io/centos-bootc/bootc-image-builder:latest \
-            --type iso --rootfs ext4 --output /output "$image:$branch_tag"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: chelipeds-iso-fedora-45
-          path: output/**/*.iso
-      - name: Prepare ISO checksums
+            --type "${{ matrix.media_type }}" --rootfs ext4 --output /output "$image:$branch_tag"
+      - name: Package ${{ matrix.asset_name }} and generate checksum
         run: |
           sudo chown -R "$(id -u):$(id -g)" output
-          iso=$(find output -type f -name '*.iso' -print -quit)
-          test -n "$iso"
-          (cd "$(dirname "$iso")" && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256")
-          echo "ISO=$iso" >> "$GITHUB_ENV"
+          mkdir -p release-out
+          target="release-out/${{ matrix.asset_name }}"
+          if [ "${{ matrix.media_type }}" = "iso" ]; then
+            src=$(find output -type f -name '*.iso' -print -quit)
+            test -n "$src"
+            mv "$src" "$target"
+          else
+            src=$(find output -type f -name '*.raw' -print -quit)
+            test -n "$src"
+            file "$src" | grep -qi 'DOS/MBR boot sector\|GPT\|boot sector'
+            xz -T0 -6 -c "$src" > "$target"
+          fi
+          rm -rf output
+          (cd release-out && sha256sum "${{ matrix.asset_name }}" > "${{ matrix.asset_name }}.sha256")
+          echo "ASSET=$target" >> "$GITHUB_ENV"
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3.9.0
-      - name: Sign ISO
+      - name: Sign ${{ matrix.asset_name }}
         env:
           COSIGN_EXPERIMENTAL: "1"
-        run: cosign sign-blob --yes "$ISO" --output-signature "$ISO.sig"
+        run: cosign sign-blob --yes "$ASSET" --output-signature "$ASSET.sig"
       - name: Upload signed release assets
         uses: actions/upload-artifact@v7
         with:
-          name: chelipeds-iso-release-assets
+          name: ${{ matrix.name }}-release-assets
           path: |
-            output/**/*.iso
-            output/**/*.iso.sha256
-            output/**/*.iso.sig
+            release-out/${{ matrix.asset_name }}
+            release-out/${{ matrix.asset_name }}.sha256
+            release-out/${{ matrix.asset_name }}.sig
+          compression-level: 0
 
-  verify-iso:
+  verify-media:
     runs-on: ubuntu-latest
-    needs: build-iso
+    needs: build-media
     if: github.ref == 'refs/heads/main'
     permissions: { contents: read }
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: chelipeds-iso-release-assets
+          pattern: '*-release-assets'
           path: release-assets
-      - name: Verify ISO checksum and signature assets
+          merge-multiple: true
+      - name: Verify install media checksums, signatures, and formats
         run: |
-          iso=$(find release-assets -type f -name '*.iso' -print -quit)
-          test -n "$iso"
-          test -s "$iso.sha256"
-          test -s "$iso.sig"
-          (cd "$(dirname "$iso")" && sha256sum --check "$(basename "$iso").sha256")
-          file "$iso" | grep -qi 'ISO 9660\|DOS/MBR boot sector'
+          for asset in chelipeds.iso consortium.iso consortium-pi.raw.xz; do
+            file="release-assets/$asset"
+            test -s "$file"
+            test -s "$file.sha256"
+            test -s "$file.sig"
+            (cd release-assets && sha256sum --check "$asset.sha256")
+            case "$asset" in
+              *.iso)
+                file "$file" | grep -qi 'ISO 9660\|DOS/MBR boot sector'
+                ;;
+              *.raw.xz)
+                file "$file" | grep -qi 'XZ compressed data'
+                xz -t "$file"
+                ;;
+            esac
+          done
 
   publish-r2:
     runs-on: ubuntu-latest
-    needs: verify-iso
+    needs: [publish-image, verify-media]
     if: github.ref == 'refs/heads/main'
     environment: Actions
     permissions:
@@ -279,9 +373,10 @@ jobs:
       - name: Download signed release assets
         uses: actions/download-artifact@v8
         with:
-          name: chelipeds-iso-release-assets
+          pattern: '*-release-assets'
           path: release-assets
-      - name: Upload ISO to Cloudflare R2
+          merge-multiple: true
+      - name: Upload install media to Cloudflare R2
         env:
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
@@ -295,19 +390,21 @@ jobs:
             test -n "${!name}" || { echo "Missing $name" >&2; exit 1; }
           done
           curl -fsSL https://rclone.org/install.sh | sudo bash
-          iso=$(find release-assets -type f -name '*.iso' -print -quit)
-          test -n "$iso"
-          for file in "$iso" "$iso.sha256" "$iso.sig"; do
-            for attempt in 1 2 3; do
-              rclone copyto --s3-no-check-bucket "$file" "r2:${R2_BUCKET}/iso/$(basename "$file")" && break
-              test "$attempt" -lt 3 || exit 1
-              sleep $((attempt * 10))
+          for asset in chelipeds.iso consortium.iso consortium-pi.raw.xz; do
+            for ext in "" ".sha256" ".sig"; do
+              file="release-assets/${asset}${ext}"
+              test -s "$file"
+              for attempt in 1 2 3; do
+                rclone copyto --s3-no-check-bucket "$file" "r2:${R2_BUCKET}/iso/$(basename "$file")" && break
+                test "$attempt" -lt 3 || exit 1
+                sleep $((attempt * 10))
+              done
             done
           done
 
   release:
     runs-on: ubuntu-latest
-    needs: verify-iso
+    needs: [publish-image, verify-media]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -317,18 +414,21 @@ jobs:
       - name: Download signed release assets
         uses: actions/download-artifact@v8
         with:
-          name: chelipeds-iso-release-assets
+          pattern: '*-release-assets'
           path: release-assets
+          merge-multiple: true
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          checksum=$(find release-assets -type f -name '*.iso.sha256' -print -quit)
-          signature=$(find release-assets -type f -name '*.iso.sig' -print -quit)
-          test -n "$checksum"
-          test -n "$signature"
-          gh release create "iso-45-${{ github.run_number }}" \
-            "$checksum" "$signature" \
-            --title "Chelipeds Fedora 45 ISO ${{ github.run_number }}" \
-            --notes "The ISO is uploaded to Cloudflare R2. Download it from the configured R2 ISO endpoint and verify it with the attached SHA-256 checksum and Cosign signature." \
+          assets=()
+          for asset in chelipeds.iso consortium.iso consortium-pi.raw.xz; do
+            test -s "release-assets/$asset.sha256"
+            test -s "release-assets/$asset.sig"
+            assets+=("release-assets/$asset.sha256" "release-assets/$asset.sig")
+          done
+          gh release create "iso-${TAG}-${{ github.run_number }}" \
+            "${assets[@]}" \
+            --title "Chelipeds & Consortium Fedora ${TAG} Release ${{ github.run_number }}" \
+            --notes "Bootable install media (chelipeds.iso, consortium.iso, consortium-pi.raw.xz) are uploaded to Cloudflare R2. Download them from the configured R2 ISO endpoint and verify them with the attached SHA-256 checksums and Cosign signatures." \
             --generate-notes

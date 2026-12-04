@@ -97,7 +97,7 @@ This creates `~/.ssh/id_mldsa44_ed25519` (primary), `~/.ssh/id_rsa` (8192-bit fa
 sudo bootc upgrade
 ```
 
-Published container images on GHCR are signed with keyless Cosign (GitHub OIDC), and `/etc/containers/registries.d/chelipeds.yaml` enables Sigstore attachment lookup. You can verify the image signature at any time with:
+Published container images on GHCR (`chelipeds`, `consortium`, and `consortium-pi`) are signed with keyless Cosign (GitHub OIDC), and `/etc/containers/registries.d/{chelipeds,consortium}.yaml` enables Sigstore attachment lookup. You can verify any image signature at any time with:
 
 ```bash
 cosign verify \
