@@ -1,19 +1,47 @@
 spawn-at-startup "hex" "start"
 
+window-rule {
+  match app-id=r#"^chelipeds-floating$"#
+  open-floating true
+  default-column-width { proportion 0.65; }
+  default-window-height { proportion 0.72; }
+}
+
 binds {
-  Mod+Return { spawn "kitty" }
-  Mod+Shift+Return { spawn "/usr/local/bin/ecosystem-picker.sh" }
-  Mod+Shift+L { spawn "swaylock" "-f" "-c" "1A1410" "--effect-blur" "7x5" "--clock" "--indicator" }
-  Mod+Shift+S { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy" }
-  Mod+Ctrl+S { spawn "sh" "-c" "mkdir -p ~/Pictures; grim -g \"$(slurp)\" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png" }
-  Mod+Alt+S { spawn "sh" "-c" "grim - | wl-copy" }
-  Mod+Shift+R { spawn "/usr/local/bin/screenrecord-toggle.sh" }
-  Mod+Shift+O { spawn "/usr/local/bin/ocr-extract.sh" }
-  Mod+Ctrl+V { spawn "sh" "-c" "cliphist list | wofi --dmenu | cliphist decode | wl-copy" }
-  Mod+Ctrl+R { spawn "sh" "-c" "MIN=$(wofi --dmenu --prompt Minutes:); MSG=$(wofi --dmenu --prompt Message:); /usr/local/bin/reminder.sh \"$MIN\" \"$MSG\"" }
-  Mod+Ctrl+Alt+R { spawn "sh" "-c" "pgrep -af reminder.sh || echo 'No active reminders'" }
-  Mod+Ctrl+Shift+R { spawn "sh" "-c" "pkill -f reminder.sh; notify-send 'Reminders cleared'" }
-  F9 { spawn "hex" "dictation" "toggle" }
-  Mod+Ctrl+X { spawn "hex" "window" "show" }
-  Mod+Alt+V { spawn "hex" "paste-last" }
+  // Primary plane (Mod + key)
+  Mod+Space { spawn "/usr/local/bin/chelipeds" "menu" "open" } // desc: Open Chelipeds system menu
+  Mod+Return { spawn "kitty" } // desc: Open terminal
+  Mod+K { spawn "sh" "-c" "/usr/local/bin/chelipeds keys show | wofi --dmenu --insensitive --prompt Hotkeys" } // desc: Hotkey cheatsheet
+
+  // Launch plane (Mod + Shift + key)
+  Mod+Shift+Space { spawn "kitty" "--class" "chelipeds-floating" "-e" "/usr/local/bin/chelipeds" "tui" } // desc: Open Chelipeds TUI Control Center
+  Mod+Shift+Return { spawn "/usr/local/bin/ecosystem-picker.sh" } // desc: Open Distrobox ecosystem picker
+  Mod+Shift+L { spawn "swaylock" "-f" "-c" "1A1410" "--effect-blur" "7x5" "--clock" "--indicator" } // desc: Lock screen
+  Mod+Shift+S { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy" } // desc: Screenshot region to clipboard
+  Mod+Shift+R { spawn "/usr/local/bin/screenrecord-toggle.sh" } // desc: Toggle screen recording
+  Mod+Shift+O { spawn "/usr/local/bin/ocr-extract.sh" } // desc: OCR screen region
+
+  // System panels & menus plane (Mod + Ctrl + key)
+  Mod+Ctrl+O { spawn "/usr/local/bin/chelipeds" "menu" "summon" "toggle" } // desc: Toggle menu
+  Mod+Ctrl+C { spawn "/usr/local/bin/chelipeds" "menu" "summon" "capture" } // desc: Capture menu
+  Mod+Ctrl+T { spawn "/usr/local/bin/chelipeds" "menu" "summon" "theme" } // desc: Theme picker
+  Mod+Ctrl+A { spawn "/usr/local/bin/chelipeds" "audio" "mixer" } // desc: Audio mixer
+  Mod+Ctrl+N { spawn "kitty" "--class" "chelipeds-floating" "-e" "/usr/local/bin/chelipeds" "network" "tui" } // desc: Network TUI
+  Mod+Ctrl+B { spawn "kitty" "--class" "chelipeds-floating" "-e" "/usr/local/bin/chelipeds" "bluetooth" "tui" } // desc: Bluetooth manager
+  Mod+Ctrl+S { spawn "sh" "-c" "mkdir -p ~/Pictures; grim -g \"$(slurp)\" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png" } // desc: Screenshot region to file
+  Mod+Ctrl+V { spawn "sh" "-c" "cliphist list | wofi --dmenu | cliphist decode | wl-copy" } // desc: Clipboard history
+  Mod+Ctrl+R { spawn "sh" "-c" "MIN=$(wofi --dmenu --prompt Minutes:); MSG=$(wofi --dmenu --prompt Message:); /usr/local/bin/reminder.sh \"$MIN\" \"$MSG\"" } // desc: Add reminder
+  Mod+Ctrl+X { spawn "hex" "window" "show" } // desc: Show Hex window
+
+  // Instant actions plane (Mod + Ctrl + Alt + key)
+  Mod+Ctrl+Alt+C { spawn "/usr/local/bin/chelipeds" "capture" "screenshot" "region" } // desc: Quick region screenshot
+  Mod+Ctrl+Alt+N { spawn "/usr/local/bin/chelipeds" "toggle" "dnd" } // desc: Toggle Do Not Disturb
+  Mod+Ctrl+Alt+I { spawn "/usr/local/bin/chelipeds" "toggle" "idle" } // desc: Toggle Stay Awake
+  Mod+Ctrl+Alt+R { spawn "sh" "-c" "pgrep -af reminder.sh || echo 'No active reminders'" } // desc: List active reminders
+  Mod+Ctrl+Shift+R { spawn "sh" "-c" "pkill -f reminder.sh; notify-send 'Reminders cleared'" } // desc: Clear reminders
+
+  // Other bindings
+  Mod+Alt+S { spawn "sh" "-c" "grim - | wl-copy" } // desc: Screenshot full screen to clipboard
+  Mod+Alt+V { spawn "hex" "paste-last" } // desc: Paste last Hex dictation
+  F9 { spawn "hex" "dictation" "toggle" } // desc: Toggle Hex dictation
 }

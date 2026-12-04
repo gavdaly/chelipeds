@@ -1,0 +1,35 @@
+# bash completion for chelipeds
+_chelipeds_completions() {
+  local cur prev groups
+  COMPREPLY=()
+  cur="${COMP_WORDS[COMP_CWORD]}"
+  prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+  groups="tui menu commands theme toggle capture display agent ecosystem network audio bluetooth power apps share reminder update security debug keys"
+
+  if [[ ${COMP_CWORD} -eq 1 ]]; then
+    COMPREPLY=( $(compgen -W "${groups}" -- "${cur}") )
+    return 0
+  fi
+
+  if [[ ${COMP_CWORD} -eq 2 ]]; then
+    case "${prev}" in
+      menu)
+        COMPREPLY=( $(compgen -W "open summon toggle close" -- "${cur}") )
+        ;;
+      commands)
+        COMPREPLY=( $(compgen -W "list --json --check" -- "${cur}") )
+        ;;
+      *)
+        if command -v chelipeds >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+          local cmds
+          cmds="$(chelipeds commands --json 2>/dev/null | jq -r --arg g "${prev}" '.commands[] | select(.group == $g) | .name')"
+          COMPREPLY=( $(compgen -W "${cmds}" -- "${cur}") )
+        fi
+        ;;
+    esac
+    return 0
+  fi
+}
+
+complete -F _chelipeds_completions chelipeds

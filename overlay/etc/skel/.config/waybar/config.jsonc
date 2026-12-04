@@ -18,7 +18,13 @@
     "tray",
   ],
 
-  "custom/chelipeds": { "format": "  Chelipeds", "tooltip": false },
+  "custom/chelipeds": {
+    "format": "  Chelipeds",
+    "tooltip": true,
+    "tooltip-format": "Left-click: System Menu | Right-click: TUI Control Center",
+    "on-click": "/usr/local/bin/chelipeds menu open",
+    "on-click-right": "kitty --class chelipeds-floating -e /usr/local/bin/chelipeds tui",
+  },
 
   "custom/updates": {
     "exec": "/usr/local/bin/chelipeds-updates-waybar",

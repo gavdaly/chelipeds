@@ -1,4 +1,10 @@
 # syntax=docker/dockerfile:1
+FROM rust:1-slim AS chelipeds-ctl-builder
+WORKDIR /src
+COPY overlay/usr/share/chelipeds/commands.json /src/overlay/usr/share/chelipeds/commands.json
+COPY tools/chelipeds-ctl/ /src/tools/chelipeds-ctl/
+RUN cargo build --release --manifest-path /src/tools/chelipeds-ctl/Cargo.toml
+
 FROM quay.io/fedora/fedora-bootc:45
 LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="45"
 RUN dnf -y upgrade \
@@ -18,6 +24,7 @@ RUN dnf -y upgrade \
   && dnf -y install /tmp/hex.rpm \
   && rm -f /tmp/hex.rpm \
   && dnf clean all
+COPY --from=chelipeds-ctl-builder /src/tools/chelipeds-ctl/target/release/chelipeds /usr/local/bin/chelipeds
 COPY overlay/ /
 COPY config/ /etc/skel/.config/
 COPY scripts/ /usr/local/bin/

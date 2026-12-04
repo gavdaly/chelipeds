@@ -4,3 +4,4 @@ cosa/
 *.ign
 *.iso
 *.sha256
+tools/chelipeds-ctl/target/

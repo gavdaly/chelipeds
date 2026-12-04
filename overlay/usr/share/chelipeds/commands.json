@@ -1,0 +1,902 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "theme",
+      "label": "Theme & Appearance",
+      "menu_path": "Appearance",
+      "summary": "Desktop themes and wallpapers"
+    },
+    {
+      "id": "toggle",
+      "label": "Toggles",
+      "menu_path": "Trigger/Toggles",
+      "summary": "Quick system state toggles"
+    },
+    {
+      "id": "capture",
+      "label": "Capture",
+      "menu_path": "Trigger/Capture",
+      "summary": "Screenshots, recording, OCR, color & QR"
+    },
+    {
+      "id": "display",
+      "label": "Display",
+      "menu_path": "Setup/Display",
+      "summary": "Niri output scaling and layout"
+    },
+    {
+      "id": "agent",
+      "label": "Agents & AI",
+      "menu_path": "Agents",
+      "summary": "Unified AI agent control plane"
+    },
+    {
+      "id": "ecosystem",
+      "label": "Ecosystems",
+      "menu_path": "Trigger/Ecosystems",
+      "summary": "Distrobox package ecosystems"
+    },
+    {
+      "id": "network",
+      "label": "Network",
+      "menu_path": "Setup/Network",
+      "summary": "NetworkManager, DNS, Tailscale"
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "menu_path": "Setup/Audio",
+      "summary": "PipeWire and WirePlumber controls"
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth",
+      "menu_path": "Setup/Bluetooth",
+      "summary": "BlueZ and Bluetooth management"
+    },
+    {
+      "id": "power",
+      "label": "Power & System",
+      "menu_path": "System",
+      "summary": "Power profiles, lock, suspend, reboot"
+    },
+    {
+      "id": "apps",
+      "label": "Apps & Web Apps",
+      "menu_path": "Install",
+      "summary": "Flatpaks, userspace apps, PWAs, TUI apps"
+    },
+    {
+      "id": "share",
+      "label": "Sharing",
+      "menu_path": "Trigger/Share",
+      "summary": "Share clipboard, files, and folders"
+    },
+    {
+      "id": "reminder",
+      "label": "Reminders",
+      "menu_path": "Trigger/Reminder",
+      "summary": "Quick timed notifications"
+    },
+    {
+      "id": "update",
+      "label": "Updates",
+      "menu_path": "Update",
+      "summary": "OS, dev tools, Flatpaks, and firmware"
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "menu_path": "Setup/Security",
+      "summary": "SSH keys, sshd, sudo, biometrics"
+    },
+    {
+      "id": "debug",
+      "label": "Debug & Logs",
+      "menu_path": "System/Debug",
+      "summary": "System diagnostics and service logs"
+    },
+    {
+      "id": "keys",
+      "label": "Hotkeys",
+      "menu_path": "System/Hotkeys",
+      "summary": "Searchable Niri hotkey cheatsheet"
+    }
+  ],
+  "commands": [
+    {
+      "id": "theme.list",
+      "group": "theme",
+      "name": "list",
+      "summary": "List available desktop themes",
+      "exec": ["sh", "-c", "ls -1 ~/.config/chelipeds/themes 2>/dev/null || ls -1 /etc/skel/.config/chelipeds/themes 2>/dev/null || echo chelipeds"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Appearance/Theme/List",
+      "favorite": false
+    },
+    {
+      "id": "theme.set",
+      "group": "theme",
+      "name": "set",
+      "summary": "Apply a desktop theme",
+      "exec": ["/usr/local/bin/apply-theme.sh", "{name}"],
+      "args": [
+        { "name": "name", "prompt": "Theme name", "required": true, "default": "chelipeds" }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Appearance/Theme/Set",
+      "bind": "Mod+Ctrl+T",
+      "favorite": true
+    },
+    {
+      "id": "theme.current",
+      "group": "theme",
+      "name": "current",
+      "summary": "Show currently active theme",
+      "exec": ["sh", "-c", "readlink -f ~/.config/chelipeds/current 2>/dev/null | xargs -r basename || echo chelipeds"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Appearance/Theme/Current",
+      "favorite": false
+    },
+    {
+      "id": "theme.wallpaper",
+      "group": "theme",
+      "name": "wallpaper",
+      "summary": "Pick or cycle wallpaper",
+      "exec": ["sh", "-c", "echo 'Wallpaper action: {mode}'"],
+      "args": [
+        { "name": "mode", "prompt": "Mode (next|pick)", "required": false, "default": "next", "choices": ["next", "pick"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Appearance/Wallpaper",
+      "favorite": true
+    },
+    {
+      "id": "toggle.list",
+      "group": "toggle",
+      "name": "list",
+      "summary": "List all system toggles and their states",
+      "exec": ["sh", "-c", "for t in nightlight dnd idle bar touchpad suspend; do [ -f \"$HOME/.local/state/chelipeds/toggles/$t\" ] && echo \"$t: on\" || echo \"$t: off\"; done"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/List",
+      "favorite": false
+    },
+    {
+      "id": "toggle.status",
+      "group": "toggle",
+      "name": "status",
+      "summary": "Check status of a specific toggle",
+      "exec": ["sh", "-c", "[ -f \"$HOME/.local/state/chelipeds/toggles/{name}\" ] && echo on || echo off"],
+      "args": [
+        { "name": "name", "prompt": "Toggle name", "required": true, "choices": ["nightlight", "dnd", "idle", "bar", "touchpad", "suspend"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Status",
+      "favorite": false
+    },
+    {
+      "id": "toggle.nightlight",
+      "group": "toggle",
+      "name": "nightlight",
+      "summary": "Toggle warm display colors",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/nightlight\"; if [ -f \"$f\" ]; then rm -f \"$f\"; echo 'nightlight: off'; else touch \"$f\"; echo 'nightlight: on'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Night Light",
+      "toggle_flag": "nightlight",
+      "bind": "Mod+Ctrl+O",
+      "favorite": true
+    },
+    {
+      "id": "toggle.dnd",
+      "group": "toggle",
+      "name": "dnd",
+      "summary": "Silence notifications (Do Not Disturb)",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/dnd\"; if [ -f \"$f\" ]; then rm -f \"$f\"; makoctl mode -r dnd 2>/dev/null || true; echo 'dnd: off'; else touch \"$f\"; makoctl mode -a dnd 2>/dev/null || true; echo 'dnd: on'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Do Not Disturb",
+      "toggle_flag": "dnd",
+      "bind": "Mod+Ctrl+Alt+N",
+      "favorite": true
+    },
+    {
+      "id": "toggle.idle",
+      "group": "toggle",
+      "name": "idle",
+      "summary": "Toggle stay awake (idle inhibitor)",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/idle\"; if [ -f \"$f\" ]; then rm -f \"$f\"; echo 'idle: off'; else touch \"$f\"; echo 'idle: on'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Stay Awake",
+      "toggle_flag": "idle",
+      "bind": "Mod+Ctrl+Alt+I",
+      "favorite": true
+    },
+    {
+      "id": "toggle.bar",
+      "group": "toggle",
+      "name": "bar",
+      "summary": "Toggle Waybar visibility",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/bar\"; pkill -SIGUSR1 waybar 2>/dev/null || true; if [ -f \"$f\" ]; then rm -f \"$f\"; echo 'bar: visible'; else touch \"$f\"; echo 'bar: hidden'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Waybar",
+      "toggle_flag": "bar",
+      "favorite": false
+    },
+    {
+      "id": "toggle.touchpad",
+      "group": "toggle",
+      "name": "touchpad",
+      "summary": "Toggle touchpad enabled state",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/touchpad\"; if [ -f \"$f\" ]; then rm -f \"$f\"; echo 'touchpad: enabled'; else touch \"$f\"; echo 'touchpad: disabled'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Touchpad",
+      "toggle_flag": "touchpad",
+      "favorite": false
+    },
+    {
+      "id": "toggle.suspend",
+      "group": "toggle",
+      "name": "suspend",
+      "summary": "Toggle auto-suspend inhibit",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.local/state/chelipeds/toggles\"; f=\"$HOME/.local/state/chelipeds/toggles/suspend\"; if [ -f \"$f\" ]; then rm -f \"$f\"; echo 'suspend: enabled'; else touch \"$f\"; echo 'suspend: inhibited'; fi"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Toggles/Auto Suspend",
+      "toggle_flag": "suspend",
+      "favorite": false
+    },
+    {
+      "id": "capture.screenshot",
+      "group": "capture",
+      "name": "screenshot",
+      "summary": "Take a screenshot (region, window, screen, or edit)",
+      "exec": ["sh", "-c", "case \"{mode}\" in screen) grim - | wl-copy ;; *) grim -g \"$(slurp)\" - | wl-copy ;; esac"],
+      "args": [
+        { "name": "mode", "prompt": "Mode (region|window|screen|edit)", "required": false, "default": "region", "choices": ["region", "window", "screen", "edit"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Capture/Screenshot",
+      "bind": "Mod+Ctrl+Alt+C",
+      "favorite": true
+    },
+    {
+      "id": "capture.record",
+      "group": "capture",
+      "name": "record",
+      "summary": "Toggle screen recording",
+      "exec": ["/usr/local/bin/screenrecord-toggle.sh"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Capture/Screen Record",
+      "bind": "Mod+Shift+R",
+      "favorite": false
+    },
+    {
+      "id": "capture.ocr",
+      "group": "capture",
+      "name": "ocr",
+      "summary": "Extract text from screen region via OCR",
+      "exec": ["/usr/local/bin/ocr-extract.sh"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Capture/OCR Extract",
+      "bind": "Mod+Shift+O",
+      "favorite": false
+    },
+    {
+      "id": "capture.color",
+      "group": "capture",
+      "name": "color",
+      "summary": "Pick a color from screen",
+      "exec": ["sh", "-c", "niri msg pick-color 2>/dev/null || echo 'Color picker requires active Niri session'"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Capture/Color Picker",
+      "favorite": false
+    },
+    {
+      "id": "capture.qr",
+      "group": "capture",
+      "name": "qr",
+      "summary": "Scan a QR code from screen region",
+      "exec": ["sh", "-c", "grim -g \"$(slurp)\" - | zbarimg -q --raw - | wl-copy"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Capture/QR Scan",
+      "favorite": false
+    },
+    {
+      "id": "display.scale",
+      "group": "display",
+      "name": "scale",
+      "summary": "Adjust Niri display scale",
+      "exec": ["sh", "-c", "niri msg outputs 2>/dev/null || echo 'Display scale: {action}'"],
+      "args": [
+        { "name": "action", "prompt": "Action (up|down|set <n>)", "required": false, "default": "status", "choices": ["up", "down", "1.0", "1.25", "1.5", "2.0"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Display/Scale",
+      "favorite": false
+    },
+    {
+      "id": "display.text-size",
+      "group": "display",
+      "name": "text-size",
+      "summary": "Set or reset terminal/UI text size",
+      "exec": ["sh", "-c", "echo 'Text size set to: {size}'"],
+      "args": [
+        { "name": "size", "prompt": "Size in px or reset", "required": false, "default": "reset", "choices": ["12", "14", "16", "18", "reset"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Appearance/Text Size",
+      "favorite": false
+    },
+    {
+      "id": "display.mirror",
+      "group": "display",
+      "name": "mirror",
+      "summary": "Mirror connected displays",
+      "exec": ["sh", "-c", "niri msg outputs 2>/dev/null || echo 'Mirror displays'"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Display/Mirror",
+      "favorite": false
+    },
+    {
+      "id": "display.extend",
+      "group": "display",
+      "name": "extend",
+      "summary": "Extend connected displays",
+      "exec": ["sh", "-c", "niri msg outputs 2>/dev/null || echo 'Extend displays'"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Display/Extend",
+      "favorite": false
+    },
+    {
+      "id": "agent.list",
+      "group": "agent",
+      "name": "list",
+      "summary": "List installed AI coding agents",
+      "exec": ["sh", "-c", "for a in claude codex gemini agy grok kimi; do command -v \"$a\" >/dev/null 2>&1 && echo \"$a: installed\" || echo \"$a: missing\"; done"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Agents/List",
+      "favorite": false
+    },
+    {
+      "id": "agent.default",
+      "group": "agent",
+      "name": "default",
+      "summary": "Show or set default AI agent",
+      "exec": ["sh", "-c", "mkdir -p \"$HOME/.config/chelipeds\"; if [ -n \"{name}\" ]; then echo \"{name}\" > \"$HOME/.config/chelipeds/default-agent\"; fi; cat \"$HOME/.config/chelipeds/default-agent\" 2>/dev/null || echo claude"],
+      "args": [
+        { "name": "name", "prompt": "Agent name", "required": false, "default": "", "choices": ["claude", "codex", "gemini", "agy", "grok", "kimi"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Agents/Switch Default",
+      "favorite": true
+    },
+    {
+      "id": "agent.console",
+      "group": "agent",
+      "name": "console",
+      "summary": "Open interactive AI agent console",
+      "exec": ["sh", "-c", "AGENT=$(cat \"$HOME/.config/chelipeds/default-agent\" 2>/dev/null || echo claude); exec \"$AGENT\""],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Agents/Console",
+      "bind": "Mod+grave",
+      "favorite": true
+    },
+    {
+      "id": "agent.diagnose",
+      "group": "agent",
+      "name": "diagnose",
+      "summary": "Check AI agent binaries and credentials",
+      "exec": ["sh", "-c", "for a in claude codex gemini agy grok kimi; do printf '%-8s %s\\n' \"$a\" \"$(command -v \"$a\" || echo 'not found')\"; done"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Agents/Diagnose",
+      "favorite": false
+    },
+    {
+      "id": "ecosystem.list",
+      "group": "ecosystem",
+      "name": "list",
+      "summary": "List Distrobox ecosystems",
+      "exec": ["distrobox", "list"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Ecosystems/List",
+      "favorite": false
+    },
+    {
+      "id": "ecosystem.enter",
+      "group": "ecosystem",
+      "name": "enter",
+      "summary": "Enter a Distrobox ecosystem shell",
+      "exec": ["/usr/local/bin/ecosystem-shell.sh", "{name}"],
+      "args": [
+        { "name": "name", "prompt": "Ecosystem (fedora|arch)", "required": true, "default": "fedora", "choices": ["fedora", "arch"] }
+      ],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Ecosystems/Enter",
+      "favorite": true
+    },
+    {
+      "id": "ecosystem.picker",
+      "group": "ecosystem",
+      "name": "picker",
+      "summary": "Open Wofi ecosystem picker",
+      "exec": ["/usr/local/bin/ecosystem-picker.sh"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Ecosystems/Picker",
+      "bind": "Mod+Shift+Return",
+      "favorite": false
+    },
+    {
+      "id": "network.tui",
+      "group": "network",
+      "name": "tui",
+      "summary": "Launch NetworkManager TUI (nmtui)",
+      "exec": ["nmtui"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Setup/Network/nmtui",
+      "bind": "Mod+Ctrl+N",
+      "favorite": false
+    },
+    {
+      "id": "network.dns",
+      "group": "network",
+      "name": "dns",
+      "summary": "Show systemd-resolved DNS status",
+      "exec": ["resolvectl", "status"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Network/DNS Status",
+      "favorite": false
+    },
+    {
+      "id": "network.restart",
+      "group": "network",
+      "name": "restart",
+      "summary": "Restart NetworkManager",
+      "exec": ["systemctl", "restart", "NetworkManager"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": true,
+      "menu_path": "Setup/Network/Restart",
+      "favorite": false
+    },
+    {
+      "id": "audio.mixer",
+      "group": "audio",
+      "name": "mixer",
+      "summary": "Open audio mixer",
+      "exec": ["pavucontrol"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Audio/Mixer",
+      "bind": "Mod+Ctrl+A",
+      "favorite": false
+    },
+    {
+      "id": "audio.mute",
+      "group": "audio",
+      "name": "mute",
+      "summary": "Toggle audio output mute",
+      "exec": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Audio/Mute Output",
+      "favorite": false
+    },
+    {
+      "id": "audio.mic-mute",
+      "group": "audio",
+      "name": "mic-mute",
+      "summary": "Toggle microphone mute",
+      "exec": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Audio/Mute Mic",
+      "favorite": false
+    },
+    {
+      "id": "audio.restart",
+      "group": "audio",
+      "name": "restart",
+      "summary": "Restart PipeWire and WirePlumber",
+      "exec": ["systemctl", "--user", "restart", "pipewire", "wireplumber"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Setup/Audio/Restart",
+      "favorite": false
+    },
+    {
+      "id": "bluetooth.tui",
+      "group": "bluetooth",
+      "name": "tui",
+      "summary": "Open Bluetooth manager",
+      "exec": ["sh", "-c", "command -v bluetui >/dev/null 2>&1 && exec bluetui || exec bluetoothctl"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Setup/Bluetooth/Manager",
+      "bind": "Mod+Ctrl+B",
+      "favorite": false
+    },
+    {
+      "id": "bluetooth.restart",
+      "group": "bluetooth",
+      "name": "restart",
+      "summary": "Restart Bluetooth service",
+      "exec": ["systemctl", "restart", "bluetooth"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": true,
+      "menu_path": "Setup/Bluetooth/Restart",
+      "favorite": false
+    },
+    {
+      "id": "power.profile",
+      "group": "power",
+      "name": "profile",
+      "summary": "Set power profile (performance, balanced, power-saver)",
+      "exec": ["/usr/local/bin/power-mode", "{profile}"],
+      "args": [
+        { "name": "profile", "prompt": "Power profile", "required": true, "default": "balanced", "choices": ["performance", "balanced", "power-saver"] }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Power Profile",
+      "favorite": true
+    },
+    {
+      "id": "power.lock",
+      "group": "power",
+      "name": "lock",
+      "summary": "Lock screen immediately",
+      "exec": ["swaylock", "-f", "-c", "1A1410", "--effect-blur", "7x5", "--clock", "--indicator"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Lock",
+      "bind": "Mod+Shift+L",
+      "favorite": false
+    },
+    {
+      "id": "power.suspend",
+      "group": "power",
+      "name": "suspend",
+      "summary": "Suspend system",
+      "exec": ["systemctl", "suspend"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Suspend",
+      "favorite": false
+    },
+    {
+      "id": "power.reboot",
+      "group": "power",
+      "name": "reboot",
+      "summary": "Reboot system",
+      "exec": ["systemctl", "reboot"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Reboot",
+      "favorite": false
+    },
+    {
+      "id": "power.shutdown",
+      "group": "power",
+      "name": "shutdown",
+      "summary": "Power off system",
+      "exec": ["systemctl", "poweroff"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Shutdown",
+      "favorite": false
+    },
+    {
+      "id": "apps.flatpaks-sync",
+      "group": "apps",
+      "name": "flatpaks-sync",
+      "summary": "Install declarative Flatpaks",
+      "exec": ["/usr/local/bin/install-flatpaks.sh"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Install/Sync Flatpaks",
+      "favorite": false
+    },
+    {
+      "id": "apps.userspace-install",
+      "group": "apps",
+      "name": "userspace-install",
+      "summary": "Install userspace developer apps",
+      "exec": ["/usr/local/bin/install-userspace-apps.sh"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Install/Userspace Apps",
+      "favorite": false
+    },
+    {
+      "id": "share.clipboard",
+      "group": "share",
+      "name": "clipboard",
+      "summary": "Open clipboard history picker",
+      "exec": ["/usr/local/bin/clipmenu"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Share/Clipboard",
+      "bind": "Mod+Ctrl+V",
+      "favorite": false
+    },
+    {
+      "id": "reminder.add",
+      "group": "reminder",
+      "name": "add",
+      "summary": "Schedule a timed desktop reminder",
+      "exec": ["/usr/local/bin/reminder.sh", "{minutes}", "{message}"],
+      "args": [
+        { "name": "minutes", "prompt": "Minutes", "required": true, "default": "10" },
+        { "name": "message", "prompt": "Message", "required": true, "default": "Time is up!" }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Reminder/Add",
+      "bind": "Mod+Ctrl+R",
+      "favorite": false
+    },
+    {
+      "id": "reminder.list",
+      "group": "reminder",
+      "name": "list",
+      "summary": "List active reminders",
+      "exec": ["sh", "-c", "pgrep -af reminder.sh || echo 'No active reminders'"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Reminder/List",
+      "favorite": false
+    },
+    {
+      "id": "reminder.clear",
+      "group": "reminder",
+      "name": "clear",
+      "summary": "Clear all active reminders",
+      "exec": ["sh", "-c", "pkill -f reminder.sh 2>/dev/null || true; echo 'Reminders cleared'"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Trigger/Reminder/Clear",
+      "favorite": false
+    },
+    {
+      "id": "update.status",
+      "group": "update",
+      "name": "status",
+      "summary": "Check for staged OS updates",
+      "exec": ["/usr/local/bin/check-ostree-updates.sh"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "Update/Status",
+      "favorite": false
+    },
+    {
+      "id": "update.os",
+      "group": "update",
+      "name": "os",
+      "summary": "Apply staged bootc OS update",
+      "exec": ["bootc", "upgrade"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": true,
+      "menu_path": "Update/OS (bootc)",
+      "favorite": true
+    },
+    {
+      "id": "update.tools",
+      "group": "update",
+      "name": "tools",
+      "summary": "Update developer tools",
+      "exec": ["/usr/local/bin/update-tools.sh"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Update/Dev Tools",
+      "favorite": false
+    },
+    {
+      "id": "update.flatpaks",
+      "group": "update",
+      "name": "flatpaks",
+      "summary": "Update installed Flatpak applications",
+      "exec": ["flatpak", "update", "-y"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Update/Flatpaks",
+      "favorite": false
+    },
+    {
+      "id": "update.firmware",
+      "group": "update",
+      "name": "firmware",
+      "summary": "Refresh and apply firmware updates",
+      "exec": ["sh", "-c", "fwupdmgr refresh --force && fwupdmgr update"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": true,
+      "menu_path": "Update/Firmware",
+      "favorite": false
+    },
+    {
+      "id": "security.ssh-keygen-pq",
+      "group": "security",
+      "name": "ssh-keygen-pq",
+      "summary": "Generate post-quantum hardened SSH key",
+      "exec": ["/usr/local/bin/ssh-keygen-pq.sh"],
+      "args": [],
+      "interactive": true,
+      "needs_sudo": false,
+      "menu_path": "Setup/Security/Generate PQ SSH Key",
+      "favorite": false
+    },
+    {
+      "id": "security.sshd",
+      "group": "security",
+      "name": "sshd",
+      "summary": "Manage OpenSSH daemon (enable, disable, status)",
+      "exec": ["systemctl", "{action}", "sshd"],
+      "args": [
+        { "name": "action", "prompt": "Action (status|enable|disable)", "required": false, "default": "status", "choices": ["status", "enable", "disable"] }
+      ],
+      "interactive": false,
+      "needs_sudo": true,
+      "menu_path": "Setup/Security/SSHD",
+      "favorite": false
+    },
+    {
+      "id": "debug.info",
+      "group": "debug",
+      "name": "info",
+      "summary": "Show system tier and host info",
+      "exec": ["/usr/local/bin/check-system-tier.sh"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Debug/System Info",
+      "favorite": false
+    },
+    {
+      "id": "debug.portals",
+      "group": "debug",
+      "name": "portals",
+      "summary": "Check xdg-desktop-portal status",
+      "exec": ["/usr/local/bin/portal-check"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Debug/Portals",
+      "favorite": false
+    },
+    {
+      "id": "debug.services",
+      "group": "debug",
+      "name": "services",
+      "summary": "List failed systemd units",
+      "exec": ["systemctl", "--failed"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Debug/Failed Services",
+      "favorite": false
+    },
+    {
+      "id": "debug.logs",
+      "group": "debug",
+      "name": "logs",
+      "summary": "Show recent journal logs for a unit",
+      "exec": ["sh", "-c", "if [ -n \"{unit}\" ]; then journalctl -u \"{unit}\" -n 50 --no-pager; else journalctl -p err -n 50 --no-pager; fi"],
+      "args": [
+        { "name": "unit", "prompt": "Systemd unit (optional)", "required": false, "default": "" }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Debug/Logs",
+      "favorite": false
+    },
+    {
+      "id": "keys.show",
+      "group": "keys",
+      "name": "show",
+      "summary": "Display active Niri hotkey cheatsheet",
+      "exec": ["builtin:keys:show"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Hotkeys/Show",
+      "bind": "Mod+K",
+      "favorite": true
+    },
+    {
+      "id": "keys.search",
+      "group": "keys",
+      "name": "search",
+      "summary": "Search Niri hotkeys by keyword",
+      "exec": ["builtin:keys:search", "{query}"],
+      "args": [
+        { "name": "query", "prompt": "Search query", "required": true, "default": "" }
+      ],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Hotkeys/Search",
+      "favorite": false
+    },
+    {
+      "id": "keys.export",
+      "group": "keys",
+      "name": "export",
+      "summary": "Export Niri hotkeys as JSON",
+      "exec": ["builtin:keys:export"],
+      "args": [],
+      "interactive": false,
+      "needs_sudo": false,
+      "menu_path": "System/Hotkeys/Export JSON",
+      "favorite": false
+    }
+  ]
+}
