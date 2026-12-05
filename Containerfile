@@ -12,7 +12,7 @@ RUN dnf -y upgrade \
   niri waybar wofi mako swaylock swaybg swayidle greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
-  mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age sops openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
+  mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
   google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-emoji-fonts \
   && arch="$(uname -m)" \
   && case "$arch" in \
@@ -21,8 +21,9 @@ RUN dnf -y upgrade \
        *) echo "Unsupported architecture for Hex: $arch" >&2; exit 1 ;; \
      esac \
   && curl -fsSL "https://anoma.ly/hex/download/linux-${hex_arch}-rpm" -o /tmp/hex.rpm \
-  && dnf -y install /tmp/hex.rpm \
-  && rm -f /tmp/hex.rpm \
+  && curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.3/sops-3.13.3-1.${arch}.rpm" -o /tmp/sops.rpm \
+  && dnf -y install /tmp/hex.rpm /tmp/sops.rpm \
+  && rm -f /tmp/hex.rpm /tmp/sops.rpm \
   && dnf clean all
 COPY --from=chelipeds-ctl-builder /src/tools/chelipeds-ctl/target/release/chelipeds /usr/local/bin/chelipeds
 COPY overlay/ /

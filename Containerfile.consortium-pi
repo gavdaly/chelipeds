@@ -17,8 +17,11 @@ RUN dnf -y upgrade \
   podman \
   rex \
   skopeo \
-  sops \
   zram-generator \
+  && arch="$(uname -m)" \
+  && curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.3/sops-3.13.3-1.${arch}.rpm" -o /tmp/sops.rpm \
+  && dnf -y install /tmp/sops.rpm \
+  && rm -f /tmp/sops.rpm \
   && dnf clean all
 
 # Reuse shared hardening, post-quantum OpenSSH, and Sigstore configs from overlay/
