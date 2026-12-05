@@ -6,11 +6,11 @@ Custom Fedora 45 `bootc` images: **Chelipeds** (Niri developer workstation) and 
 
 ## Images
 
-| Image | Architecture | Purpose |
-| --- | --- | --- |
-| `ghcr.io/gavdaly/chelipeds:45` (`:latest`) | `x86_64` | Fedora 45 `bootc` Niri developer workstation |
-| `ghcr.io/gavdaly/consortium:45` (`:latest`) | `x86_64` | Minimal hardened Fedora 45 `bootc` headless server (Podman Quadlets) |
-| `ghcr.io/gavdaly/consortium-pi:45` (`:latest`) | `arm64` | Minimal hardened Fedora 45 `bootc` image for Raspberry Pi 4 / 5 (Podman Quadlets) |
+| Image | Architecture | Install Media | Purpose |
+| --- | --- | --- | --- |
+| `ghcr.io/gavdaly/chelipeds:45` (`:latest`) | `x86_64` | [chelipeds.iso](https://chelipeds.gavdev.xyz/iso/chelipeds.iso) ([sha256](https://chelipeds.gavdev.xyz/iso/chelipeds.iso.sha256), [sig](https://chelipeds.gavdev.xyz/iso/chelipeds.iso.sig)) | Fedora 45 `bootc` Niri developer workstation |
+| `ghcr.io/gavdaly/consortium:45` (`:latest`) | `x86_64` | [consortium.iso](https://chelipeds.gavdev.xyz/iso/consortium.iso) ([sha256](https://chelipeds.gavdev.xyz/iso/consortium.iso.sha256), [sig](https://chelipeds.gavdev.xyz/iso/consortium.iso.sig)) | Minimal hardened Fedora 45 `bootc` headless server (Podman Quadlets) |
+| `ghcr.io/gavdaly/consortium-pi:45` (`:latest`) | `arm64` | [consortium-pi.raw.xz](https://chelipeds.gavdev.xyz/iso/consortium-pi.raw.xz) ([sha256](https://chelipeds.gavdev.xyz/iso/consortium-pi.raw.xz.sha256), [sig](https://chelipeds.gavdev.xyz/iso/consortium-pi.raw.xz.sig)) | Minimal hardened Fedora 45 `bootc` image for Raspberry Pi 4 / 5 (Podman Quadlets) |
 
 ## Documentation
 
