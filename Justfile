@@ -1,4 +1,5 @@
 image := "localhost/chelipeds:45"
+bib_image := "localhost/chelipeds-bib:45"
 
 # List available recipes
 default:
@@ -8,19 +9,23 @@ default:
 build:
   sudo podman build -t {{image}} .
 
+# Build the Fedora 45 bootc-image-builder container
+bib:
+  sudo podman build -f Containerfile.bib -t {{bib_image}} .
+
 # Smoke-test the locally built image
 smoke:
   sudo podman run --rm {{image}} bootc status
 
 # Build the interactive Anaconda Btrfs ISO (outputs to ./output/bootiso/install.iso)
-iso: build
+iso: build bib
   mkdir -p output
-  sudo podman run --rm -it --privileged --pull=newer \
+  sudo podman run --rm -it --privileged \
     --security-opt label=type:unconfined_t \
     -v "$PWD/config.toml:/config.toml:ro" \
     -v "$PWD/output:/output" \
     -v /var/lib/containers/storage:/var/lib/containers/storage \
-    quay.io/centos-bootc/bootc-image-builder:latest \
+    {{bib_image}} \
     --type anaconda-iso \
     --rootfs btrfs \
     --config /config.toml \

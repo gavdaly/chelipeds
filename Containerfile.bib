@@ -1,0 +1,11 @@
+# syntax=docker/dockerfile:1
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y install image-builder \
+  && dnf clean all \
+  && ln -sf /usr/bin/image-builder /usr/bin/bootc-image-builder
+VOLUME /output
+WORKDIR /output
+VOLUME /store
+VOLUME /rpmmd
+VOLUME /var/lib/containers/storage
+ENTRYPOINT ["/usr/bin/bootc-image-builder"]

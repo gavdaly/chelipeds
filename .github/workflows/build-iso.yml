@@ -302,6 +302,8 @@ jobs:
           sudo podman load -i "${{ matrix.name }}-image.tar"
           rm -f "${{ matrix.name }}-image.tar"
           sudo podman run --rm "$image:$branch_tag" bootc status
+      - name: Build Fedora 45 bootc-image-builder container
+        run: sudo podman build -f Containerfile.bib -t localhost/chelipeds-bib:45 .
       - name: Build bootable ${{ matrix.media_type }} for ${{ matrix.name }}
         run: |
           mkdir -p output
@@ -319,7 +321,7 @@ jobs:
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             -v "$PWD/output:/output" \
             "${podman_args[@]}" \
-            quay.io/centos-bootc/bootc-image-builder:latest \
+            localhost/chelipeds-bib:45 \
             "${bib_args[@]}" "$image:$branch_tag"
       - name: Package ${{ matrix.asset_name }} and generate checksum
         run: |
