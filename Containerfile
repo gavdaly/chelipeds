@@ -51,5 +51,6 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && plymouth-set-default-theme spinner \
   && KVER="$(basename "$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)")" \
   && dracut --no-hostonly --force --kver "$KVER" "/usr/lib/modules/${KVER}/initramfs.img" \
-  && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+  && bootc container lint
 ENV PATH="/root/.cargo/bin:/root/.local/bin:${PATH}"
