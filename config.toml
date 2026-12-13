@@ -1,0 +1,12 @@
+[customizations.installer.kickstart]
+contents = """
+interactive
+zerombr
+clearpart --all --initlabel
+reqpart --add-boot
+part btrfs.01 --size=1 --grow
+btrfs none --label=fedora btrfs.01
+btrfs / --subvol --name=root LABEL=fedora
+btrfs /home --subvol --name=home LABEL=fedora
+btrfs /var --subvol --name=var LABEL=fedora
+"""

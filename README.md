@@ -31,6 +31,70 @@ Custom Fedora 45 `bootc` images: **Chelipeds** (Niri developer workstation) and 
 
 ## Quick Start
 
+### Rebase from an existing Fedora bootc / ostree system
+
+If you are already running a `bootc`-enabled Fedora system (back up your data first), you can switch directly without flashing a USB drive:
+
+```bash
+sudo bootc switch ghcr.io/gavdaly/chelipeds:45
+sudo systemctl reboot
+```
+
+### Build & Install from USB (Anaconda ISO + Btrfs)
+
+If you have [`just`](https://github.com/casey/just) installed on Linux, you can build the OCI image and interactive Anaconda Btrfs ISO in one command:
+
+```bash
+just iso      # builds localhost/chelipeds:45 and writes output/bootiso/install.iso
+just vm       # optional: test-boot the ISO in QEMU/KVM
+```
+
+Or run the `podman` steps manually:
+
+1. **Build the OCI image (Linux with Podman):**
+
+   ```bash
+   sudo podman build -t localhost/chelipeds:45 .
+   ```
+
+2. **Build the interactive Anaconda Btrfs ISO:**
+
+   ```bash
+   mkdir -p output
+   sudo podman run --rm -it --privileged --pull=newer \
+     --security-opt label=type:unconfined_t \
+     -v "$PWD/config.toml:/config.toml:ro" \
+     -v "$PWD/output:/output" \
+     -v /var/lib/containers/storage:/var/lib/containers/storage \
+     quay.io/centos-bootc/bootc-image-builder:latest \
+     --type anaconda-iso \
+     --rootfs btrfs \
+     --config /config.toml \
+     localhost/chelipeds:45
+   ```
+
+   The bootable ISO is written to `output/bootiso/install.iso` (or download a prebuilt release from the table above).
+
+3. **Write the ISO to a USB drive:**
+
+   - **Recommended (safest, cross-platform):** Use [Fedora Media Writer](https://fedoraproject.org/workstation/download) (verifies the write automatically), [Balena Etcher](https://etcher.balena.io/), or copy the `.iso` directly onto a [Ventoy](https://www.ventoy.net/) USB drive.
+   - **Linux CLI (`dd`)** (replace `/dev/sdX` with your USB device from `lsblk`):
+     ```bash
+     sudo dd if=output/bootiso/install.iso of=/dev/sdX bs=4M status=progress oflag=sync
+     ```
+   - **macOS CLI (`dd`)** (replace `/dev/rdiskN` with your USB disk from `diskutil list`):
+     ```bash
+     diskutil unmountDisk /dev/diskN
+     sudo dd if=output/bootiso/install.iso of=/dev/rdiskN bs=4m status=progress
+     diskutil eject /dev/diskN
+     ```
+
+4. **Install & first boot:**
+
+   Boot from the USB drive into the Fedora Anaconda graphical installer. Partitioning defaults to Btrfs with dedicated `root` (`/`), `home` (`/home`), and `var` (`/var`) subvolumes, and you can customize disks/LUKS encryption and create your `wheel` user account in the GUI. After reboot, Plymouth shows the graphical boot spinner and hands off directly to `greetd` (`tuigreet`) on `vt1`, logging straight into Niri.
+
+   > **Secure Boot:** Chelipeds ships Fedora's signed `shim-x64`, `grub2-efi-x64`, and signed kernel, so standard UEFI Secure Boot is supported out of the box without enrolling custom keys.
+
 ### Switch package ecosystems
 
 ```bash

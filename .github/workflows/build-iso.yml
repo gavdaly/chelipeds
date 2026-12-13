@@ -70,6 +70,16 @@ jobs:
       - name: Validate metadata and units
         run: |
           python3 -m json.tool bootc-config.json >/dev/null
+          python3 -c '
+          import tomllib
+          for path in (
+            "config.toml",
+            "overlay/etc/greetd/config.toml",
+            "overlay/usr/lib/bootc/kargs.d/00-plymouth.toml",
+          ):
+            with open(path, "rb") as f:
+              tomllib.load(f)
+          '
           for unit in systemd/*.service systemd/*.timer; do
             grep -q '^\[Unit\]' "$unit"
             grep -q '^\[Service\]\|^\[Timer\]' "$unit"
@@ -149,6 +159,10 @@ jobs:
           image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
+            systemctl is-enabled greetd.service
+            test "$(systemctl get-default)" = "graphical.target"
+            test -f /etc/greetd/config.toml
+            test -f /usr/lib/bootc/kargs.d/00-plymouth.toml
             systemd-analyze verify --man=no --recursive-errors=no \
               /etc/systemd/system/chelipeds-update-check.service \
               /etc/systemd/system/chelipeds-update-check.timer \
@@ -253,21 +267,28 @@ jobs:
         include:
           - name: chelipeds
             runner: ubuntu-24.04
-            media_type: iso
+            media_type: anaconda-iso
+            rootfs: btrfs
+            config: config.toml
             asset_name: chelipeds.iso
           - name: consortium
             runner: ubuntu-24.04
             media_type: iso
+            rootfs: ext4
+            config: ""
             asset_name: consortium.iso
           - name: consortium-pi
             runner: ubuntu-24.04-arm
             media_type: raw
+            rootfs: ext4
+            config: ""
             asset_name: consortium-pi.raw.xz
     runs-on: ${{ matrix.runner }}
     needs: build-image
     if: github.ref == 'refs/heads/main'
     permissions: { contents: read, id-token: write }
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.name }}-image
@@ -286,19 +307,26 @@ jobs:
           mkdir -p output
           image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
+          bib_args=(--type "${{ matrix.media_type }}" --rootfs "${{ matrix.rootfs }}" --output /output)
+          podman_args=()
+          if [ -n "${{ matrix.config }}" ]; then
+            podman_args+=(-v "$PWD/${{ matrix.config }}:/config.toml:ro")
+            bib_args+=(--config /config.toml)
+          fi
           sudo podman run --privileged --rm --userns=host \
             --security-opt label=type:unconfined_t \
             --security-opt apparmor=unconfined \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             -v "$PWD/output:/output" \
+            "${podman_args[@]}" \
             quay.io/centos-bootc/bootc-image-builder:latest \
-            --type "${{ matrix.media_type }}" --rootfs ext4 --output /output "$image:$branch_tag"
+            "${bib_args[@]}" "$image:$branch_tag"
       - name: Package ${{ matrix.asset_name }} and generate checksum
         run: |
           sudo chown -R "$(id -u):$(id -g)" output
           mkdir -p release-out
           target="release-out/${{ matrix.asset_name }}"
-          if [ "${{ matrix.media_type }}" = "iso" ]; then
+          if [ "${{ matrix.media_type }}" = "iso" ] || [ "${{ matrix.media_type }}" = "anaconda-iso" ]; then
             src=$(find output -type f -name '*.iso' -print -quit)
             test -n "$src"
             mv "$src" "$target"

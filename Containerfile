@@ -10,6 +10,8 @@ LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.i
 RUN dnf -y upgrade \
   && dnf -y install \
   niri waybar wofi mako swaylock swaybg swayidle greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
+  btrfs-progs grub2-efi-x64 shim-x64 plymouth plymouth-theme-spinner \
+  linux-firmware NetworkManager-wifi pipewire wireplumber pipewire-pulseaudio brightnessctl \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
   mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
@@ -43,6 +45,11 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && ln -sf /etc/systemd/user/update-tools.timer /etc/systemd/user/default.target.wants/update-tools.timer \
   && ln -sf /etc/systemd/user/chelipeds-update-notify.service /etc/systemd/user/default.target.wants/chelipeds-update-notify.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
+  && systemctl enable greetd.service \
+  && systemctl set-default graphical.target \
   && systemctl disable sshd.service \
+  && plymouth-set-default-theme spinner \
+  && KVER="$(basename "$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)")" \
+  && dracut --no-hostonly --force --kver "$KVER" "/usr/lib/modules/${KVER}/initramfs.img" \
   && flatpak --system remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ENV PATH="/root/.cargo/bin:/root/.local/bin:${PATH}"
