@@ -1,7 +1,12 @@
 # bootc-image-builder configuration for Chelipeds.
-# Enable Anaconda's Users module so the graphical installer prompts to create
-# a user account (wheel) during installation.
+# Enable the standard Fedora workstation Anaconda modules so the graphical
+# installer lets the user configure language/keyboard, timezone, network,
+# disk/Btrfs/LUKS, and their wheel user account.
 [customizations.installer.modules]
 enable = [
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Timezone",
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Storage",
   "org.fedoraproject.Anaconda.Modules.Users",
 ]
