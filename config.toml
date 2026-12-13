@@ -1,12 +1,4 @@
-[customizations.installer.kickstart]
-contents = """
-interactive
-zerombr
-clearpart --all --initlabel
-reqpart --add-boot
-part btrfs.01 --size=1 --grow
-btrfs none --label=fedora btrfs.01
-btrfs / --subvol --name=root LABEL=fedora
-btrfs /home --subvol --name=home LABEL=fedora
-btrfs /var --subvol --name=var LABEL=fedora
-"""
+# bootc-image-builder configuration for Chelipeds.
+# Omitting [customizations.installer.kickstart] and [[customizations.user]]
+# launches Anaconda in full interactive GUI mode (with --rootfs btrfs
+# defaulting to Btrfs), allowing disk/LUKS customization and wheel user creation.
