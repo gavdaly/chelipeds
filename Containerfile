@@ -15,7 +15,7 @@ RUN dnf -y upgrade \
   linux-firmware NetworkManager-wifi pipewire wireplumber pipewire-pulseaudio brightnessctl zram-generator-defaults \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
-  mosh rex selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
+  mosh rex gh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
   google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-emoji-fonts \
   && arch="$(uname -m)" \
   && case "$arch" in \
