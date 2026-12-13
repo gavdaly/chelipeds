@@ -1,7 +1,11 @@
 # bootc-image-builder configuration for Chelipeds.
-# Enable the standard Fedora workstation Anaconda modules so the graphical
-# installer lets the user configure language/keyboard, timezone, network,
-# disk/Btrfs/LUKS, and their wheel user account.
+# Setting kickstart contents to "" overrides bootc-image-builder's default
+# unattended Kickstart (leaving only the ostreecontainer payload) so Anaconda
+# stops on the interactive GUI hub for disk/Btrfs/LUKS, localization, timezone,
+# network, and wheel user creation.
+[customizations.installer.kickstart]
+contents = ""
+
 [customizations.installer.modules]
 enable = [
   "org.fedoraproject.Anaconda.Modules.Localization",
