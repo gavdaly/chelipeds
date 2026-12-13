@@ -36,7 +36,6 @@ COPY bootc-config.json /etc/chelipeds/bootc-config.json
 RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/system/multi-user.target.wants \
   && chmod 755 /var/home \
   && find /usr/local/bin /usr/local/libexec -type f -exec chmod +x {} + \
-  && chmod +x /usr/bin/niri-session \
   && cp /etc/systemd/system/cliphist.service /etc/systemd/user/cliphist.service \
   && cp /etc/systemd/system/update-tools.timer /etc/systemd/user/update-tools.timer \
   && cp /etc/systemd/system/update-tools.service /etc/systemd/user/update-tools.service \
