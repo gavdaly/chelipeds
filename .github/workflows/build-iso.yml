@@ -89,11 +89,25 @@ jobs:
           done
           git diff --check
 
+      - name: Lint GitHub Actions workflows with actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint
+
   validate-containerfile:
     runs-on: ubuntu-latest
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v5
+      - name: Lint Containerfiles with hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: |
+            Containerfile
+            Containerfile.consortium
+            Containerfile.consortium-pi
+            Containerfile.bib
+          failure-threshold: error
       - name: Validate Containerfile syntax and version alignment
         run: |
           for cf in Containerfile Containerfile.consortium Containerfile.consortium-pi; do
@@ -168,6 +182,7 @@ jobs:
             test -f /usr/lib/tmpfiles.d/tuigreet.conf
             test -f /usr/lib/bootc/kargs.d/00-plymouth.toml
             test -s /usr/lib/modules/*/initramfs.img
+            niri validate -c /etc/skel/.config/niri/config.kdl
             systemd-analyze verify --man=no --recursive-errors=no \
               /etc/systemd/system/btrfs-scrub.service \
               /etc/systemd/system/btrfs-scrub.timer \
