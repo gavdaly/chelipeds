@@ -24,16 +24,26 @@ podman build -t chelipeds:dev .
 podman run --rm chelipeds:dev bootc status
 ```
 
-To build a bootable Anaconda ISO locally with `bootc-image-builder` (outputs to `./output/bootiso/install.iso`):
+To build a bootable Anaconda ISO locally with `Containerfile.bib` (Fedora 45 `bootc-image-builder`, outputs to `./output/bootiso/install.iso`):
+
+```bash
+# Recommended: one-command via Justfile
+just iso
+just vm      # optional: test-boot the ISO in QEMU/KVM
+just check   # run local config, ShellCheck, and Bats checks
+```
+
+Or run the `podman` commands directly:
 
 ```bash
 mkdir -p output
-sudo podman run --rm -it --privileged --pull=newer \
+sudo podman build -f Containerfile.bib -t localhost/chelipeds-bib:45 .
+sudo podman run --rm -it --privileged \
   --security-opt label=type:unconfined_t \
   -v "$PWD/config.toml:/config.toml:ro" \
   -v "$PWD/output:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
-  quay.io/centos-bootc/bootc-image-builder:latest \
+  localhost/chelipeds-bib:45 \
   --type anaconda-iso \
   --rootfs btrfs \
   --config /config.toml \
