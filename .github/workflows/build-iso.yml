@@ -160,6 +160,7 @@ jobs:
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
             systemctl is-enabled greetd.service
+            id greetd
             test "$(systemctl get-default)" = "graphical.target"
             test -f /etc/greetd/config.toml
             test -f /usr/lib/bootc/kargs.d/00-plymouth.toml
