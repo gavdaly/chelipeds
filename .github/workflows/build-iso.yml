@@ -100,14 +100,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Lint Containerfiles with hadolint
-        uses: hadolint/hadolint-action@v3.1.0
-        with:
-          dockerfile: |
-            Containerfile
-            Containerfile.consortium
-            Containerfile.consortium-pi
-            Containerfile.bib
-          failure-threshold: error
+        run: |
+          for cf in Containerfile Containerfile.consortium Containerfile.consortium-pi Containerfile.bib; do
+            echo "Linting $cf..."
+            docker run --rm -i ghcr.io/hadolint/hadolint:latest hadolint --failure-threshold error - < "$cf"
+          done
       - name: Validate Containerfile syntax and version alignment
         run: |
           for cf in Containerfile Containerfile.consortium Containerfile.consortium-pi; do
