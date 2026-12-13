@@ -11,7 +11,7 @@ RUN dnf -y upgrade \
   && dnf -y install \
   niri waybar wofi mako swaylock swaybg swayidle greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
   btrfs-progs grub2-efi-x64 shim-x64 plymouth plymouth-theme-spinner \
-  linux-firmware NetworkManager-wifi pipewire wireplumber pipewire-pulseaudio brightnessctl \
+  linux-firmware NetworkManager-wifi pipewire wireplumber pipewire-pulseaudio brightnessctl zram-generator-defaults \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
   mosh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
@@ -45,7 +45,7 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && ln -sf /etc/systemd/user/update-tools.timer /etc/systemd/user/default.target.wants/update-tools.timer \
   && ln -sf /etc/systemd/user/chelipeds-update-notify.service /etc/systemd/user/default.target.wants/chelipeds-update-notify.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
-  && systemctl enable greetd.service \
+  && systemctl enable greetd.service fstrim.timer btrfs-scrub.timer \
   && systemctl set-default graphical.target \
   && systemctl disable sshd.service \
   && plymouth-set-default-theme spinner \

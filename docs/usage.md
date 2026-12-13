@@ -113,3 +113,30 @@ cosign verify \
   - Homebrew → Fedora packages / Flatpak / Distrobox
   - Dotfiles → managed with `chezmoi` (`chezmoi-init.sh <repo>`)
   - Shortcuts → Niri uses `Mod` (Super) for window management and `Ctrl`-based bindings in apps
+
+## Storage, Btrfs & Encryption
+
+### Recommended Btrfs Subvolumes
+
+During the interactive Anaconda install, **Installation Destination** defaults to Btrfs (`root` and `home`). For optimal isolation on `bootc`, choose **Custom** partitioning and use:
+
+| Subvolume | Mountpoint | Mount Options | Purpose |
+| --- | --- | --- | --- |
+| `root` | `/` | `compress=zstd:1,noatime` | OSTree/`bootc` deployments and `/etc` |
+| `home` | `/var/home` | `compress=zstd:1,noatime` | User data (`/home` symlinks to `/var/home` on `bootc`) |
+| `var` | `/var` | `compress=zstd:1,noatime` | Podman/Distrobox containers, Flatpaks, and logs |
+
+Chelipeds enables `zram-generator-defaults` (compressed RAM swap), `fstrim.timer` (weekly SSD TRIM), and `btrfs-scrub.timer` (monthly Btrfs checksum scrub) out of the box.
+
+### LUKS + TPM2 Auto-Unlock
+
+If you enable disk encryption (LUKS) in Anaconda and your machine has a TPM2 chip, you can enroll it for automatic unlock at boot:
+
+```bash
+lsblk -f   # find your crypto_LUKS partition (e.g. /dev/nvme0n1p3)
+sudo systemd-cryptenroll --tpm2-device=auto /dev/<luks-partition>
+```
+
+### Older Intel Mac Wi-Fi Note
+
+Older Intel Macs (e.g., 2012–2019 MacBooks) often use Broadcom Wi-Fi chips (`BCM4360`) that require the proprietary out-of-tree `broadcom-wl` driver not included in Fedora's stock kernel. During install or daily use on those models, use Ethernet, phone USB tethering, or a Linux-compatible USB Wi-Fi adapter (`mt76` / `rtw88` / `ath9k`).

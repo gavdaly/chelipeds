@@ -159,12 +159,14 @@ jobs:
           image=$(echo "ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')
           branch_tag=$(echo "$BRANCH_TAG" | tr '/_' '--' | tr -cd '[:alnum:].-')
           sudo podman run --rm "$image:$branch_tag" bash -euo pipefail -c '
-            systemctl is-enabled greetd.service
+            systemctl is-enabled greetd.service fstrim.timer btrfs-scrub.timer
             id greetd
             test "$(systemctl get-default)" = "graphical.target"
             test -f /etc/greetd/config.toml
             test -f /usr/lib/bootc/kargs.d/00-plymouth.toml
             systemd-analyze verify --man=no --recursive-errors=no \
+              /etc/systemd/system/btrfs-scrub.service \
+              /etc/systemd/system/btrfs-scrub.timer \
               /etc/systemd/system/chelipeds-update-check.service \
               /etc/systemd/system/chelipeds-update-check.timer \
               /etc/systemd/system/install-flatpaks.service

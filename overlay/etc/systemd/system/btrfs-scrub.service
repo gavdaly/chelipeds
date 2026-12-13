@@ -1,0 +1,9 @@
+[Unit]
+Description=Monthly Btrfs scrub on root filesystem
+ConditionPathIsMountPoint=/
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/bash -c 'findmnt -no FSTYPE / | grep -qx btrfs && exec /usr/sbin/btrfs scrub start -B / || exit 0'
