@@ -1,0 +1,8 @@
+[defined-net-stable]
+name=Defined Networking (stable)
+baseurl=https://dl.defined.net/stable/rpm/$basearch
+type=rpm
+repo_gpgcheck=1
+gpgcheck=1
+gpgkey=https://dl.defined.net/gpg.asc
+enabled=1

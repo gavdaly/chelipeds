@@ -8,6 +8,7 @@ RUN cargo build --release --manifest-path /src/tools/chelipeds-ctl/Cargo.toml
 FROM quay.io/fedora/fedora-bootc:45
 LABEL org.opencontainers.image.title="Chelipeds (Niri Dev)" org.opencontainers.image.version="45"
 COPY overlay/etc/yum.repos.d/rex.repo /etc/yum.repos.d/rex.repo
+COPY overlay/etc/yum.repos.d/defined-net.repo /etc/yum.repos.d/defined-net.repo
 RUN dnf -y upgrade \
   && dnf -y install \
   niri waybar wofi mako swaylock swaybg swayidle greetd tuigreet grim slurp wl-clipboard wf-recorder cliphist tesseract tesseract-langpack-eng libnotify \
@@ -15,7 +16,7 @@ RUN dnf -y upgrade \
   linux-firmware NetworkManager-wifi pipewire wireplumber pipewire-pulseaudio brightnessctl zram-generator-defaults \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk kitty jetbrains-mono-fonts \
   podman podman-compose buildah skopeo crun toolbox distrobox bubblewrap socat \
-  mosh rex gh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
+  mosh rex dnclient gh selinux-policy-targeted firewalld flatpak curl wget jq rsync chezmoi age openssh-server NetworkManager-tui bluez blueman gnome-keyring lxqt-policykit \
   google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-emoji-fonts \
   && arch="$(uname -m)" \
   && case "$arch" in \
@@ -49,6 +50,7 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/user/
   && ln -sf /etc/systemd/user/mako.service /etc/systemd/user/graphical-session.target.wants/mako.service \
   && ln -sf /etc/systemd/user/swaybg.service /etc/systemd/user/graphical-session.target.wants/swaybg.service \
   && ln -sf /etc/systemd/user/swayidle.service /etc/systemd/user/graphical-session.target.wants/swayidle.service \
+  && ln -sf /etc/systemd/user/hex-ptt.service /etc/systemd/user/graphical-session.target.wants/hex-ptt.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
   && systemctl enable greetd.service fstrim.timer btrfs-scrub.timer \
   && systemctl set-default graphical.target \

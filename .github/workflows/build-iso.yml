@@ -194,6 +194,7 @@ jobs:
               /etc/systemd/user/chelipeds-update-notify.service \
               /etc/systemd/user/cliphist.service \
               /etc/systemd/user/gnome-keyring-daemon.service \
+              /etc/systemd/user/hex-ptt.service \
               /etc/systemd/user/mako.service \
               /etc/systemd/user/polkit-agent.service \
               /etc/systemd/user/swaybg.service \

@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec /usr/bin/python3 - "$@" <<'PYEOF'
+import errno
+import fcntl
+import glob
+import os
+import queue
+import selectors
+import signal
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+EV_KEY = 0x01
+KEY_RIGHTALT = 100
+KEY_MAX = 0x2FF
+KEY_BITMASK_LEN = (KEY_MAX // 8) + 1
+EVIOCGBIT_KEY = (2 << 30) | (KEY_BITMASK_LEN << 16) | (ord("E") << 8) | (0x20 + EV_KEY)
+
+EVENT_FMT = "llHHi"
+EVENT_SIZE = struct.calcsize(EVENT_FMT)
+
+TARGET_KEYCODE = int(os.environ.get("HEX_PTT_KEYCODE", str(KEY_RIGHTALT)))
+HEX_BIN = os.environ.get("HEX_BIN", "hex")
+RESCAN_INTERVAL = 3.0
+
+
+def supports_key(fd: int, keycode: int) -> bool:
+    buf = bytearray(KEY_BITMASK_LEN)
+    try:
+        fcntl.ioctl(fd, EVIOCGBIT_KEY, buf)
+    except OSError:
+        return False
+    byte_index = keycode // 8
+    bit_mask = 1 << (keycode % 8)
+    return byte_index < len(buf) and bool(buf[byte_index] & bit_mask)
+
+
+def open_keyboards(existing_paths: set[str]) -> dict[str, int]:
+    opened: dict[str, int] = {}
+    for path in sorted(glob.glob("/dev/input/event*")):
+        if path in existing_paths:
+            continue
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            continue
+        if supports_key(fd, TARGET_KEYCODE):
+            opened[path] = fd
+        else:
+            os.close(fd)
+    return opened
+
+
+def command_worker(cmd_queue: "queue.Queue[str | None]") -> None:
+    while True:
+        action = cmd_queue.get()
+        if action is None:
+            return
+        try:
+            subprocess.run(
+                [HEX_BIN, "dictation", action],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+                check=False,
+            )
+        except OSError as exc:
+            print(f"hex-ptt: failed to run '{HEX_BIN} dictation {action}': {exc}", file=sys.stderr, flush=True)
+        except subprocess.TimeoutExpired:
+            print(f"hex-ptt: '{HEX_BIN} dictation {action}' timed out", file=sys.stderr, flush=True)
+
+
+def main() -> int:
+    stop_event = threading.Event()
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, handle_signal)
+    signal.signal(signal.SIGTERM, handle_signal)
+
+    cmd_queue: "queue.Queue[str | None]" = queue.Queue()
+    worker = threading.Thread(target=command_worker, args=(cmd_queue,), daemon=True)
+    worker.start()
+
+    sel = selectors.DefaultSelector()
+    devices: dict[int, str] = {}
+    held_devices: set[int] = set()
+    active = False
+    last_scan = 0.0
+    warned_no_devices = False
+
+    def close_fd(fd: int) -> None:
+        nonlocal active
+        try:
+            sel.unregister(fd)
+        except (KeyError, ValueError):
+            pass
+        devices.pop(fd, None)
+        held_devices.discard(fd)
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        if active and not held_devices:
+            active = False
+            cmd_queue.put("stop")
+
+    try:
+        while not stop_event.is_set():
+            now = time.monotonic()
+            if now - last_scan >= RESCAN_INTERVAL:
+                last_scan = now
+                new_devs = open_keyboards(set(devices.values()))
+                for path, fd in new_devs.items():
+                    devices[fd] = path
+                    sel.register(fd, selectors.EVENT_READ)
+                if new_devs:
+                    warned_no_devices = False
+                elif not devices and not warned_no_devices:
+                    print(
+                        "hex-ptt: no readable keyboard devices found under /dev/input/event*; waiting...",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    warned_no_devices = True
+
+            if not devices:
+                stop_event.wait(1.0)
+                continue
+
+            events = sel.select(timeout=1.0)
+            for key, _mask in events:
+                fd = key.fd
+                while True:
+                    try:
+                        data = os.read(fd, EVENT_SIZE * 16)
+                    except BlockingIOError:
+                        break
+                    except OSError as exc:
+                        if exc.errno in (errno.ENODEV, errno.EBADF, errno.EIO, errno.EACCES):
+                            close_fd(fd)
+                        break
+
+                    if not data:
+                        close_fd(fd)
+                        break
+
+                    count = len(data) // EVENT_SIZE
+                    for i in range(count):
+                        _sec, _usec, ev_type, code, value = struct.unpack_from(
+                            EVENT_FMT, data, i * EVENT_SIZE
+                        )
+                        if ev_type != EV_KEY or code != TARGET_KEYCODE:
+                            continue
+                        if value == 1:
+                            held_devices.add(fd)
+                            if not active:
+                                active = True
+                                cmd_queue.put("start")
+                        elif value == 0:
+                            held_devices.discard(fd)
+                            if active and not held_devices:
+                                active = False
+                                cmd_queue.put("stop")
+    finally:
+        for fd in list(devices.keys()):
+            close_fd(fd)
+        sel.close()
+        cmd_queue.put(None)
+        worker.join(timeout=2.0)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+PYEOF
