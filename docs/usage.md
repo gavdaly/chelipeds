@@ -48,6 +48,7 @@ install-userspace-apps.sh
 
 [Hex](https://anoma.ly/hex/) starts automatically with Niri for local-first dictation and downloads its default speech model on first login.
 
+- **Hold Right Alt / Right Option** — hold-to-talk via `hex-ptt.service` (`hex dictation start` on press, `hex dictation stop` on release; works on QWERTY, Colemak, and other layouts; override keycode with `HEX_PTT_KEYCODE`)
 - `F9` — `hex dictation toggle`
 - `Mod+Ctrl+X` — `hex window show`
 - `Mod+Alt+V` — `hex paste-last`
@@ -72,6 +73,23 @@ Or add to any MCP-compatible CLI config:
     }
   }
 }
+```
+
+## Desktop Bar (Waybar)
+
+Waybar starts automatically with the Niri graphical session (`waybar.service`) with floating pill modules:
+
+- **Claw launcher (top-left)** — left-click toggles the Chelipeds/Wofi launcher (`chelipeds menu toggle`); right-click opens the Chelipeds TUI Control Center.
+- **Workspaces** — live `niri/workspaces` indicator next to the launcher.
+- **Updates indicator** — highlights in amber when a `bootc` update is staged; click to run `sudo bootc upgrade`.
+
+## Mesh Networking (Defined Networking / Nebula)
+
+Chelipeds ships Defined Networking's `dnclient` from the official signed RPM repository (`/etc/yum.repos.d/defined-net.repo`, see [ADR 0011](adr/0011-managed-nebula-mesh-with-dnclient.md)). The service stays disabled until you enroll the machine:
+
+```bash
+sudo dnclient enroll <your-enrollment-code>
+sudo systemctl enable --now dnclient
 ```
 
 ## Post-Quantum SSH Keys & Hardened `sshd`

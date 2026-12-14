@@ -13,3 +13,5 @@ This directory records the key architectural decisions made in Chelipeds using N
 | [0007](0007-defer-bcachefs-from-base-image.md) | Defer Bcachefs from the Base Image | Accepted |
 | [0008](0008-system-hardening-defaults.md) | System Hardening Defaults | Accepted |
 | [0009](0009-consortium-server-and-pi-images.md) | Consortium Headless Server and Raspberry Pi 4/5 Images | Accepted |
+| [0010](0010-graphical-user-services-and-evdev-hold-to-talk.md) | Graphical User Services, Waybar Redesign, and Evdev Hold-to-Talk for Hex | Accepted |
+| [0011](0011-managed-nebula-mesh-with-dnclient.md) | Managed Nebula Mesh Networking with Defined Networking (`dnclient`) | Accepted |
