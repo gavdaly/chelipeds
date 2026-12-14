@@ -34,7 +34,7 @@ COPY config/ /etc/skel/.config/
 COPY scripts/ /usr/local/bin/
 COPY systemd/ /etc/systemd/system/
 COPY bootc-config.json /etc/chelipeds/bootc-config.json
-RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/system/multi-user.target.wants \
+RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/user/graphical-session.target.wants /etc/systemd/system/multi-user.target.wants \
   && chmod 755 /var/home \
   && find /usr/local/bin /usr/local/libexec -type f -exec chmod +x {} + \
   && cp /etc/systemd/system/cliphist.service /etc/systemd/user/cliphist.service \
@@ -45,6 +45,10 @@ RUN mkdir -p /var/home /etc/systemd/user/default.target.wants /etc/systemd/syste
   && ln -sf /etc/systemd/user/cliphist.service /etc/systemd/user/default.target.wants/cliphist.service \
   && ln -sf /etc/systemd/user/update-tools.timer /etc/systemd/user/default.target.wants/update-tools.timer \
   && ln -sf /etc/systemd/user/chelipeds-update-notify.service /etc/systemd/user/default.target.wants/chelipeds-update-notify.service \
+  && ln -sf /etc/systemd/user/waybar.service /etc/systemd/user/graphical-session.target.wants/waybar.service \
+  && ln -sf /etc/systemd/user/mako.service /etc/systemd/user/graphical-session.target.wants/mako.service \
+  && ln -sf /etc/systemd/user/swaybg.service /etc/systemd/user/graphical-session.target.wants/swaybg.service \
+  && ln -sf /etc/systemd/user/swayidle.service /etc/systemd/user/graphical-session.target.wants/swayidle.service \
   && ln -sf /etc/systemd/system/install-flatpaks.service /etc/systemd/system/multi-user.target.wants/install-flatpaks.service \
   && systemctl enable greetd.service fstrim.timer btrfs-scrub.timer \
   && systemctl set-default graphical.target \
